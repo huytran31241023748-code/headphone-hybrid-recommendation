@@ -1,0 +1,23 @@
+:root { --brand:#2563eb; --ink:#0f172a; --muted:#526176; --surface:#f8fafc; --line:#dce4ee; }
+body { margin:0; background:var(--surface); color:var(--ink); font:1rem/1.6 Arial,sans-serif; }
+a { color:#1d4ed8; text-underline-offset:3px; }
+button,input,select { font:inherit; }
+:focus-visible { outline:3px solid #2563eb; outline-offset:3px; }
+.page-shell { max-width:1200px; margin:auto; padding:0 24px; }
+.site-header { background:white; border-bottom:1px solid var(--line); }
+.header-inner { display:flex; align-items:center; justify-content:space-between; min-height:84px; gap:20px; padding-top:12px; padding-bottom:12px; }
+.brand { display:flex; align-items:center; gap:10px; color:var(--ink); font-size:1.25rem; font-weight:700; text-decoration:none; }
+.brand-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:#eaf1ff; color:var(--brand); }
+.site-nav { display:flex; flex-wrap:wrap; gap:6px; }
+.site-nav a { padding:8px 12px; border-radius:8px; color:#475569; text-decoration:none; font-size:.95rem; }
+.site-nav a[aria-current=page] { background:#eaf1ff; color:#1d4ed8; }
+.scaffold-note { background:#eff6ff; border-bottom:1px solid #dbeafe; color:#24456e; font-size:.875rem; padding:10px 0; }
+main { min-height:65vh; padding-top:40px; padding-bottom:60px; }
+h1 { font-size:clamp(1.8rem,4vw,2.5rem); line-height:1.2; letter-spacing:-.025em; margin:0 0 14px; }
+h2 { font-size:1.3rem; line-height:1.35; }
+.eyebrow { color:#1d4ed8; font-size:.875rem; font-weight:700; margin-bottom:12px; }
+.muted { color:var(--muted); }
+.lead-copy { max-width:650px; color:var(--muted); }
+.site-footer { border-top:1px solid var(--line); padding:24px 0; color:var(--muted); font-size:.875rem; background:white; }
+.btn-primary { background:var(--brand); border-color:var(--brand); }
+@media(max-width:760px) { .header-inner { align-items:flex-start; flex-direction:column; gap:10px; } .site-nav a { padding:7px 9px; } .page-shell { padding-left:16px; padding-right:16px; } main { padding-top:28px; } }
