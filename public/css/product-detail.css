@@ -1,0 +1,5 @@
+.detail-layout { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin:26px 0; }
+.detail-image { width:100%; border-radius:16px; background:#f1f5f9; }
+.detail-specs dt { color:var(--muted); }
+.detail-specs dd { margin-bottom:12px; }
+@media(max-width:760px) { .detail-layout { grid-template-columns:1fr; } }

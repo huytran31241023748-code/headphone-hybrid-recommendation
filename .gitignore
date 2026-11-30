@@ -155,3 +155,15 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Project-local generated data and reports
+data/runtime/*
+!data/runtime/.gitkeep
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+experiments/results/*
+!experiments/results/.gitkeep
+test-results/
+playwright-report/
