@@ -6,14 +6,130 @@
   <meta name="description" content="Website thử nghiệm gợi ý tai nghe cá nhân hóa bằng Hybrid Recommendation.">
   <title>Đăng nhập | Tai nghe</title>
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/auth.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/auth.css">
 </head>
 <body>
   <a href="#main-content" class="visually-hidden-focusable">Đến nội dung chính</a>
   <header class="site-header" id="site-header"></header>
-  <div class="scaffold-note"><div class="page-shell">Bản khung đang phát triển · Đăng nhập, đánh giá và gợi ý chưa hoạt động.</div></div>
-  <main class="page-shell" id="main-content"><section class="panel auth-panel"><p class="eyebrow">TÀI KHOẢN</p><h1>Đăng nhập</h1><p class="inline-note">Biểu mẫu đang được phát triển. Chưa tiếp nhận hoặc lưu thông tin tài khoản.</p><form><fieldset disabled><legend class="visually-hidden">Thông tin đăng nhập</legend><div class="form-field"><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" autocomplete="email" required></div><div class="form-field"><label class="form-label" for="password">Mật khẩu</label><input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></div><button class="btn btn-primary w-100" type="submit">Đăng nhập</button></fieldset></form><p class="mt-4 mb-0"><a href="/register.html">Chưa có tài khoản? Đăng ký</a></p></section></main>
-  <footer class="site-footer"><div class="page-shell">Tai nghe · Website thử nghiệm hệ thống gợi ý cá nhân hóa.</div></footer>
+
+  <main class="page-shell" id="main-content">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="row g-0">
+          <!-- Cột giới thiệu bên trái -->
+          <div class="col-lg-5">
+            <div class="auth-banner">
+              <div>
+                <div class="auth-brand-badge">
+                  <span class="auth-brand-icon" aria-hidden="true">🎧</span>
+                  <div>
+                    <div class="auth-brand-title">Tai nghe</div>
+                  </div>
+                </div>
+
+                <h2>Nền tảng tra cứu và khám phá tai nghe chuẩn âm học</h2>
+                <p class="auth-banner-desc">
+                  Trải nghiệm không gian âm thanh đỉnh cao và tìm kiếm mẫu tai nghe hoàn hảo theo đúng sở thích của bạn với hệ thống dữ liệu đo kiểm khách quan.
+                </p>
+
+                <ul class="auth-feature-list">
+                  <li class="auth-feature-item">
+                    <span class="auth-feature-check">✓</span>
+                    <span>Dữ liệu âm học kiểm định độc lập &amp; biểu đồ tần số đáp ứng chuẩn hóa</span>
+                  </li>
+                  <li class="auth-feature-item">
+                    <span class="auth-feature-check">✓</span>
+                    <span>Thông số kỹ thuật chi tiết minh bạch từ màng loa đến trở kháng</span>
+                  </li>
+                  <li class="auth-feature-item">
+                    <span class="auth-feature-check">✓</span>
+                    <span>Gợi ý thiết bị phù hợp gu thưởng thức và thói quen nghe thực tế</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột form đăng nhập bên phải -->
+          <div class="col-lg-7">
+            <div class="auth-form-box">
+              <h1 class="auth-form-title">Đăng nhập</h1>
+              <p class="auth-form-subtitle">Chào mừng bạn quay trở lại với không gian trải nghiệm âm thanh</p>
+
+              <!-- Khu vực hiển thị thông báo trạng thái API / lỗi -->
+              <div id="login-alert" class="alert d-none" role="alert"></div>
+
+              <form id="login-form" novalidate>
+                <div class="mb-3">
+                  <label for="login-email" class="form-label fw-semibold">Email</label>
+                  <div class="input-group auth-input-group">
+                    <span class="input-group-text" aria-hidden="true">✉</span>
+                    <input
+                      type="email"
+                      class="form-control"
+                      id="login-email"
+                      name="email"
+                      placeholder="name@example.com"
+                      required
+                      autocomplete="email"
+                    >
+                  </div>
+                  <div class="invalid-feedback d-block d-none" id="login-email-error"></div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="login-password" class="form-label fw-semibold">Mật khẩu</label>
+                  <div class="input-group auth-input-group">
+                    <span class="input-group-text" aria-hidden="true">🔒</span>
+                    <input
+                      type="password"
+                      class="form-control"
+                      id="login-password"
+                      name="password"
+                      placeholder="••••••••"
+                      required
+                      autocomplete="current-password"
+                    >
+                    <button
+                      class="btn btn-toggle-pass"
+                      type="button"
+                      id="toggle-login-password"
+                      aria-label="Hiện hoặc ẩn mật khẩu"
+                    >👁</button>
+                  </div>
+                  <div class="invalid-feedback d-block d-none" id="login-password-error"></div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="remember-me" name="remember">
+                    <label class="form-check-label text-secondary small" for="remember-me">
+                      Ghi nhớ đăng nhập
+                    </label>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-auth-submit w-100" id="login-submit-btn">
+                  Đăng nhập →
+                </button>
+              </form>
+
+              <p class="auth-switch-link">
+                Chưa có tài khoản? <a href="/register.html">Đăng ký ngay</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell">Tai nghe - Website thử nghiệm hệ thống gợi ý cá nhân hóa.</div>
+  </footer>
+
   <script type="module" src="/js/pages/login.js"></script>
 </body>
 </html>
