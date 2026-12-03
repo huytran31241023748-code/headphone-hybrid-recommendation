@@ -1,1 +1,110 @@
+// Dữ liệu mẫu tai nghe phục vụ kiểm thử giao diện khi backend chưa nối API thật
+export const MOCK_HEADPHONES = [
+  {
+    id: 'sony-wh-1000xm5',
+    name: 'Sony WH-1000XM5',
+    brand: 'Sony',
+    type: 'Over-ear',
+    wireless: true,
+    anc: true,
+    price: 7490000,
+    driver: '30mm Carbon Fiber',
+    impedance: '48 Ω',
+    frequency: '4 Hz - 40,000 Hz',
+    rating: 4.8,
+    ratingCount: 124,
+    soundProfile: 'Âm trầm ấm, chống ồn chủ động hàng đầu',
+    image: '/assets/images/placeholder-headphone.png',
+    description: 'Tai nghe chụp tai chống ồn chủ động thế hệ mới với 8 micro thu âm, bộ xử lý V1 và chất âm cân bằng giàu nhạc tính.'
+  },
+  {
+    id: 'sennheiser-hd-600',
+    name: 'Sennheiser HD 600',
+    brand: 'Sennheiser',
+    type: 'Open-back',
+    wireless: false,
+    anc: false,
+    price: 8900000,
+    driver: '42mm Dynamic',
+    impedance: '300 Ω',
+    frequency: '12 Hz - 40,500 Hz',
+    rating: 4.9,
+    ratingCount: 210,
+    soundProfile: 'Trung âm tự nhiên, tham chiếu phòng thu',
+    image: '/assets/images/placeholder-headphone.png',
+    description: 'Chuẩn mực tai nghe kiểm âm open-back với dải trung (vocal) mộc mạc, độ chi tiết cao và âm trường thoáng đãng.'
+  },
+  {
+    id: 'moondrop-blessing-3',
+    name: 'Moondrop Blessing 3',
+    brand: 'Moondrop',
+    type: 'In-ear Monitor',
+    wireless: false,
+    anc: false,
+    price: 7650000,
+    driver: '2DD + 4BA Hybrid',
+    impedance: '14.8 Ω',
+    frequency: '10 Hz - 30,000 Hz',
+    rating: 4.7,
+    ratingCount: 89,
+    soundProfile: 'Độ tách lớp cao, dải cao sáng rõ',
+    image: '/assets/images/placeholder-headphone.png',
+    description: 'IEM lai 2 driver dynamic đối xứng và 4 driver balanced armature cho khả năng bóc tách nhạc cụ sắc nét.'
+  },
+  {
+    id: 'apple-airpods-max',
+    name: 'Apple AirPods Max',
+    brand: 'Apple',
+    type: 'Over-ear',
+    wireless: true,
+    anc: true,
+    price: 12990000,
+    driver: '40mm Apple Dynamic',
+    impedance: 'Không dây',
+    frequency: '20 Hz - 20,000 Hz',
+    rating: 4.6,
+    ratingCount: 156,
+    soundProfile: 'Âm trường rộng, xuyên âm tự nhiên',
+    image: '/assets/images/placeholder-headphone.png',
+    description: 'Tai nghe chụp tai không dây cao cấp trang bị chip H1 mỗi bên tai, âm thanh không gian và khung nhôm nguyên khối.'
+  },
+  {
+    id: 'hifiman-sundara',
+    name: 'HiFiMAN Sundara',
+    brand: 'HiFiMAN',
+    type: 'Open-back',
+    wireless: false,
+    anc: false,
+    price: 7200000,
+    driver: 'Planar Magnetic',
+    impedance: '32 Ω',
+    frequency: '6 Hz - 75,000 Hz',
+    rating: 4.7,
+    ratingCount: 142,
+    soundProfile: 'Tốc độ phản hồi nhanh, chi tiết phẳng',
+    image: '/assets/images/placeholder-headphone.png',
+    description: 'Tai nghe từ phẳng open-back nổi tiếng với màng loa siêu mỏng giúp tái tạo dải trầm gọn gàng và dải cao tơi mịn.'
+  },
+  {
+    id: 'bose-quietcomfort-ultra',
+    name: 'Bose QuietComfort Ultra',
+    brand: 'Bose',
+    type: 'Over-ear',
+    wireless: true,
+    anc: true,
+    price: 9490000,
+    driver: '35mm Custom',
+    impedance: 'Không dây',
+    frequency: '20 Hz - 20,000 Hz',
+    rating: 4.7,
+    ratingCount: 98,
+    soundProfile: 'Đeo êm ái, chống ồn sâu, bass dày',
+    image: '/assets/images/placeholder-headphone.png',
+    description: 'Tối ưu sự thoải mái khi đeo nhiều giờ liền cùng công nghệ CustomTune tự động hiệu chỉnh âm thanh theo cấu trúc tai.'
+  }
+];
 
+export function formatCurrencyVND(amount) {
+  if (typeof amount !== 'number') return 'Liên hệ';
+  return amount.toLocaleString('vi-VN') + ' ₫';
+}
