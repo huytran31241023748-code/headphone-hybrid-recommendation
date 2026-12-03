@@ -4,16 +4,179 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Website thử nghiệm gợi ý tai nghe cá nhân hóa bằng Hybrid Recommendation.">
-  <title>Đăng ký | Tai nghe</title>
+  <title>Đăng ký tài khoản | Tai nghe</title>
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/auth.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/auth.css">
 </head>
 <body>
   <a href="#main-content" class="visually-hidden-focusable">Đến nội dung chính</a>
   <header class="site-header" id="site-header"></header>
-  <div class="scaffold-note"><div class="page-shell">Bản khung đang phát triển · Đăng nhập, đánh giá và gợi ý chưa hoạt động.</div></div>
-  <main class="page-shell" id="main-content"><section class="panel auth-panel"><p class="eyebrow">TÀI KHOẢN</p><h1>Đăng ký</h1><p class="inline-note">Biểu mẫu đang được phát triển. Chưa tiếp nhận hoặc lưu thông tin tài khoản.</p><form><fieldset disabled><legend class="visually-hidden">Thông tin đăng ký</legend><div class="form-field"><label class="form-label" for="full-name">Họ tên</label><input class="form-control" id="full-name" name="full_name" autocomplete="name" required maxlength="100"></div><div class="form-field"><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" autocomplete="email" required></div><div class="form-field"><label class="form-label" for="password">Mật khẩu</label><input class="form-control" id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></div><div class="form-field"><label class="form-label" for="confirm-password">Nhập lại mật khẩu</label><input class="form-control" id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></div><button class="btn btn-primary w-100" type="submit">Đăng ký</button></fieldset></form><p class="mt-4 mb-0"><a href="/login.html">Đã có tài khoản? Đăng nhập</a></p></section></main>
-  <footer class="site-footer"><div class="page-shell">Tai nghe · Website thử nghiệm hệ thống gợi ý cá nhân hóa.</div></footer>
+
+  <main class="page-shell" id="main-content">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="row g-0">
+          <!-- Cột giới thiệu bên trái -->
+          <div class="col-lg-5">
+            <div class="auth-banner">
+              <div>
+                <div class="auth-brand-badge">
+                  <span class="auth-brand-icon" aria-hidden="true">🎧</span>
+                  <div>
+                    <div class="auth-brand-title">Tai nghe</div>
+                    <div class="auth-brand-sub">Cơ sở dữ liệu âm học</div>
+                  </div>
+                </div>
+
+                <h2>Khởi đầu hành trình khám phá thế giới âm thanh chuẩn xác</h2>
+                <p class="auth-banner-desc">
+                  Trải nghiệm nền tảng phân tích kỹ thuật độc lập. Tra cứu biểu đồ phản hồi tần số và khám phá mẫu tai nghe phù hợp trọn vẹn với gu thưởng âm độc bản của bạn.
+                </p>
+
+                <ul class="auth-feature-list">
+                  <li class="auth-feature-item">
+                    <span class="auth-feature-check">✓</span>
+                    <span>Tiếp cận kho dữ liệu đo kiểm âm học và đáp tuyến tần số chuẩn hóa</span>
+                  </li>
+                  <li class="auth-feature-item">
+                    <span class="auth-feature-check">✓</span>
+                    <span>Lưu danh mục tai nghe yêu thích và theo dõi thông số kỹ thuật chi tiết</span>
+                  </li>
+                  <li class="auth-feature-item">
+                    <span class="auth-feature-check">✓</span>
+                    <span>Nhận gợi ý thiết bị tối ưu theo cấu hình gu âm nhạc của bạn</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="auth-banner-footer">
+                <span>❖ Dữ liệu IEC 60318-4</span>
+                <span>🛡 Bảo mật tuyệt đối</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột form đăng ký bên phải -->
+          <div class="col-lg-7">
+            <div class="auth-form-box">
+              <p class="auth-eyebrow">Tạo tài khoản mới</p>
+              <h1 class="auth-form-title">Đăng ký tài khoản</h1>
+              <p class="auth-form-subtitle">Tạo tài khoản để cá nhân hóa không gian trải nghiệm âm thanh của bạn.</p>
+
+              <!-- Khu vực hiển thị thông báo trạng thái API / lỗi -->
+              <div id="register-alert" class="alert d-none" role="alert"></div>
+
+              <form id="register-form" novalidate>
+                <div class="mb-3">
+                  <label for="reg-fullname" class="form-label fw-semibold">Họ và tên</label>
+                  <div class="input-group auth-input-group">
+                    <span class="input-group-text" aria-hidden="true">👤</span>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="reg-fullname"
+                      name="fullName"
+                      placeholder="Nguyễn Văn A"
+                      required
+                      autocomplete="name"
+                    >
+                  </div>
+                  <div class="invalid-feedback d-block d-none" id="reg-fullname-error"></div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="reg-email" class="form-label fw-semibold">Địa chỉ email</label>
+                  <div class="input-group auth-input-group">
+                    <span class="input-group-text" aria-hidden="true">✉</span>
+                    <input
+                      type="email"
+                      class="form-control"
+                      id="reg-email"
+                      name="email"
+                      placeholder="name@example.com"
+                      required
+                      autocomplete="email"
+                    >
+                  </div>
+                  <div class="invalid-feedback d-block d-none" id="reg-email-error"></div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="reg-password" class="form-label fw-semibold">Mật khẩu</label>
+                  <div class="input-group auth-input-group">
+                    <span class="input-group-text" aria-hidden="true">🔒</span>
+                    <input
+                      type="password"
+                      class="form-control"
+                      id="reg-password"
+                      name="password"
+                      placeholder="••••••••"
+                      minlength="6"
+                      required
+                      autocomplete="new-password"
+                    >
+                    <button
+                      class="btn btn-toggle-pass"
+                      type="button"
+                      id="toggle-reg-password"
+                      aria-label="Hiện hoặc ẩn mật khẩu"
+                    >👁</button>
+                  </div>
+                  <div class="invalid-feedback d-block d-none" id="reg-password-error"></div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="reg-confirm-password" class="form-label fw-semibold">Xác nhận mật khẩu</label>
+                  <div class="input-group auth-input-group">
+                    <span class="input-group-text" aria-hidden="true">↻</span>
+                    <input
+                      type="password"
+                      class="form-control"
+                      id="reg-confirm-password"
+                      name="confirmPassword"
+                      placeholder="••••••••"
+                      required
+                      autocomplete="new-password"
+                    >
+                    <button
+                      class="btn btn-toggle-pass"
+                      type="button"
+                      id="toggle-reg-confirm-password"
+                      aria-label="Hiện hoặc ẩn xác nhận mật khẩu"
+                    >👁</button>
+                  </div>
+                  <div class="invalid-feedback d-block d-none" id="reg-confirm-error"></div>
+                </div>
+
+                <div class="form-check mb-4">
+                  <input class="form-check-input" type="checkbox" id="agree-terms" required>
+                  <label class="form-check-label text-secondary small" for="agree-terms">
+                    Tôi đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của Tai nghe
+                  </label>
+                  <div class="invalid-feedback d-block d-none" id="reg-terms-error"></div>
+                </div>
+
+                <button type="submit" class="btn btn-auth-submit w-100" id="register-submit-btn">
+                  Đăng ký tài khoản →
+                </button>
+              </form>
+
+              <p class="auth-switch-link">
+                Đã có tài khoản? <a href="/login.html">Đăng nhập ngay</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell">Tai nghe - Website thử nghiệm hệ thống gợi ý cá nhân hóa.</div>
+  </footer>
+
   <script type="module" src="/js/pages/register.js"></script>
 </body>
 </html>
