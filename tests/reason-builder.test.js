@@ -28,7 +28,7 @@ test('CBF: sản phẩm không chống ồn thì không ghi "có chống ồn"',
 test('UBCF: có người dùng tương đồng thì dùng câu theo người dùng tương đồng', () => {
   assert.equal(
     buildReason({ product, method: 'ubcf', evidence: { neighbor_count: 3 } }),
-    'Được những người dùng có cách đánh giá giống bạn chấm điểm cao',
+    'Gợi ý dựa trên đánh giá của những người dùng có mức độ tương đồng với bạn',
   );
   assert.equal(buildReason({ product, method: 'ubcf', evidence: { neighbor_count: 0 } }), null);
 });
@@ -37,7 +37,7 @@ test('Hybrid: ưu tiên lý do theo thuộc tính, không có thì dùng lý do 
   assert.match(buildReason({ product, method: 'hybrid', evidence: { matched_features: ['wear_type'], neighbor_count: 2 } }), /^Kiểu Over-ear/);
   assert.equal(
     buildReason({ product, method: 'hybrid', evidence: { neighbor_count: 2 } }),
-    'Được những người dùng có cách đánh giá giống bạn chấm điểm cao',
+    'Gợi ý dựa trên đánh giá của những người dùng có mức độ tương đồng với bạn',
   );
 });
 
@@ -55,4 +55,11 @@ test('không có câu nào nhắc tới mua hàng hoặc giá', () => {
     buildReason({ method: 'fallback' }),
   ];
   for (const reason of reasons) assert.doesNotMatch(reason, /mua|mức giá|giá bán/i);
+});
+
+
+test('UBCF: số láng giềng không chứng minh sản phẩm được chấm điểm cao', () => {
+  const reason = buildReason({ product, method: 'ubcf', evidence: { neighbor_count: 3, predicted_rating: 1.5 } });
+  assert.match(reason, /tương đồng/);
+  assert.doesNotMatch(reason, /chấm điểm cao/);
 });

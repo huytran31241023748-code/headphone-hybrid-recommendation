@@ -1,7 +1,7 @@
 // Điều khiển trang "Gợi ý dành cho bạn": lấy dữ liệu rồi chọn trạng thái hiển thị.
 // Website dùng Hybrid mặc định; trang không có bộ chọn thuật toán hay trọng số.
 import { mountHeader } from '../components/site-header.js';
-import { fetchRecommendations, USE_SAMPLE_DATA } from '../core/recommendations-api.js';
+import { fetchRecommendations } from '../core/recommendations-api.js';
 import {
   renderLoading, renderGuest, renderError, renderRecommendations,
 } from '../components/recommendation-list.js';
@@ -15,8 +15,10 @@ const subtitle = document.querySelector('#recommendations-subtitle');
 const sampleLabel = document.querySelector('#sample-data-label');
 const fallbackLabel = document.querySelector('#fallback-label');
 const sampleScenario = new URLSearchParams(window.location.search).get('mau') ?? undefined;
+const demo = new URLSearchParams(window.location.search).get('demo') === '1';
 
-sampleLabel.hidden = !USE_SAMPLE_DATA;
+sampleLabel.hidden = !demo;
+sampleLabel.textContent = 'Dữ liệu minh họa · Không phải kết quả thuật toán hoặc lịch sử của bạn';
 
 function setHeading(status) {
   // Nhãn "Danh sách dự phòng" theo mục 3.6.4 và 3.6.5. Tiêu đề giữ trung tính,
@@ -37,9 +39,9 @@ async function loadRecommendations() {
   setHeading();
   renderLoading(container);
   try {
-    const data = await fetchRecommendations({ sampleScenario });
+    const data = await fetchRecommendations({ demo, sampleScenario });
     setHeading(data.status);
-    renderRecommendations(container, data);
+    renderRecommendations(container, data, { demo });
   } catch (error) {
     if (error.status === 401) return renderGuest(container);
     renderError(container, error.message, loadRecommendations);

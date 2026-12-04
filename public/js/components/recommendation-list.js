@@ -24,10 +24,10 @@ function note(text) {
   return p;
 }
 
-function cardGrid(items) {
+function cardGrid(items, demo) {
   const grid = document.createElement('div');
   grid.className = 'recommendation-grid';
-  for (const item of items.slice(0, MAX_ITEMS)) grid.append(productCard(item, { reason: item.reason }));
+  for (const item of items.slice(0, MAX_ITEMS)) grid.append(productCard(item, { reason: item.reason, demo }));
   return grid;
 }
 
@@ -69,9 +69,11 @@ export function renderError(container, message, onRetry) {
   appendToPanel(container, button);
 }
 
-export function renderRecommendations(container, { status, items = [] }) {
-  // Danh sách rỗng thì xem như chưa đủ dữ liệu, không tự thêm sản phẩm cho đủ.
-  if (status === 'insufficient_history' || !items.length) return renderInsufficientHistory(container);
+export function renderRecommendations(container, { status, items = [] }, { demo = false } = {}) {
+  if (status === 'insufficient_history') return renderInsufficientHistory(container);
+  if (!items.length) {
+    return showStatus(container, 'Chưa có sản phẩm gợi ý', 'Hiện không có ứng viên được trả về. Bạn có thể xem danh mục hoặc thử lại sau.');
+  }
 
   const parts = [];
   if (status === 'fallback') {
@@ -79,6 +81,6 @@ export function renderRecommendations(container, { status, items = [] }) {
   } else if (items.length < MAX_ITEMS) {
     parts.push(note(`Hiện có ${items.length} sản phẩm phù hợp với bạn. Đánh giá thêm sản phẩm để nhận thêm gợi ý.`));
   }
-  parts.push(cardGrid(items));
+  parts.push(cardGrid(items, demo));
   container.replaceChildren(...parts);
 }

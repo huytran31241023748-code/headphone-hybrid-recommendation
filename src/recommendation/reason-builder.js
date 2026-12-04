@@ -39,7 +39,7 @@ function contentBasedReason(product, evidence) {
 
 function collaborativeReason(evidence) {
   if (!Number.isInteger(evidence.neighbor_count) || evidence.neighbor_count < 1) return null;
-  return 'Được những người dùng có cách đánh giá giống bạn chấm điểm cao';
+  return 'Gợi ý dựa trên đánh giá của những người dùng có mức độ tương đồng với bạn';
 }
 
 export function buildReason({ product, evidence, method } = {}) {
