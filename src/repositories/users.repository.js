@@ -1,11 +1,13 @@
-import { NotImplementedError } from '../utils/errors.js';
+import { randomUUID } from 'node:crypto';
 
-// TODO: define input fields in PROJECT_CONVENTIONS before implementation.
-export function findUserProfile(db, input) {
-  throw new NotImplementedError('findUserProfile');
+export function findUserProfile(db, { accountId }) {
+  return db.prepare(`SELECT u.user_id, u.data_origin FROM User_Account_Mapping m
+    JOIN Users u ON u.user_id = m.user_id WHERE m.account_id = ?`).get(accountId) ?? null;
 }
 
-// TODO: define input fields in PROJECT_CONVENTIONS before implementation.
-export function createWebsiteProfile(db, input) {
-  throw new NotImplementedError('createWebsiteProfile');
+// Called within the account creation transaction; never uses Uxxx research IDs.
+export function createWebsiteProfile(db) {
+  const userId = `WEB_${randomUUID()}`;
+  db.prepare('INSERT INTO Users (user_id, data_origin) VALUES (?, ?)').run(userId, 'website');
+  return userId;
 }

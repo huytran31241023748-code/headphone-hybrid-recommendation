@@ -5,7 +5,7 @@ const config = readConfig();
 const app = createApp({ config });
 const server = app.listen(config.port, config.host, () => {
   console.log(`Website: http://${config.host}:${config.port}`);
-  console.log('Bộ khung: danh mục đọc SQLite; xác thực, đánh giá và thuật toán chưa triển khai.');
+  console.log('Tài khoản và phiên đăng nhập đã hoạt động; đánh giá, lịch sử và gợi ý đang phát triển.');
 });
 server.on('error', (error) => {
   console.error(error.code === 'EADDRINUSE' ? 'Cổng đang được sử dụng. Đổi PORT trong .env.' : error.message);

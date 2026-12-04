@@ -2,7 +2,7 @@
 
 Xây dựng và đánh giá hệ thống gợi ý sản phẩm tai nghe cá nhân hóa trên website thương mại điện tử bằng phương pháp Hybrid Recommendation.
 
-Đây là bộ khung để phát triển theo từng chức năng. Danh mục đọc dữ liệu SQLite đã hoạt động; module mã hóa đặc trưng và CBF đã có kiểm thử độc lập. Xác thực, lưu đánh giá, UBCF, Hybrid và thực nghiệm **chưa được triển khai**. Những phần này không trả dữ liệu thành công giả.
+Đây là bộ khung để phát triển theo từng chức năng. Danh mục đọc dữ liệu SQLite đã hoạt động; module mã hóa đặc trưng và CBF đã có kiểm thử độc lập. Tài khoản và phiên đăng nhập đã hoạt động. Lưu đánh giá, UBCF, Hybrid và thực nghiệm **chưa được triển khai**. Những phần này không trả dữ liệu thành công giả.
 
 ## Tài liệu cần đọc
 
@@ -51,8 +51,9 @@ Không mở HTML bằng `file://` hoặc chạy một Live Server riêng: giao d
 | `HOST` | `127.0.0.1` | Địa chỉ máy chủ cục bộ |
 | `PORT` | `3000` | Cổng chạy website |
 | `DB_PATH` | `data/runtime/headphones.sqlite` | Tệp SQLite, tính từ gốc dự án |
-| `NODE_ENV` | `development` trong mẫu | Môi trường chạy |
-| `SESSION_SECRET` | Trống | Dành cho bước triển khai session; hiện chưa được sử dụng |
+| `SESSION_TTL_SECONDS` | `28800` | Thời hạn phiên tuyệt đối, mặc định 8 giờ |
+| `APP_ORIGIN` | Không đặt khi chạy cục bộ | Origin công khai HTTP(S) khi triển khai sau reverse proxy, không kèm đường dẫn |
+| `NODE_ENV` | `development` | `production` bật cookie Secure và tiền tố `__Host-` |
 
 Các lệnh chạy website và cơ sở dữ liệu tự đọc `.env` nếu có. Không có `.env` vẫn chạy được với mặc định. Nếu cổng bận, đổi `PORT` rồi khởi động lại. Không đặt SQLite trong `public/`.
 
@@ -64,10 +65,11 @@ Các lệnh chạy website và cơ sở dữ liệu tự đọc `.env` nếu có
 | Nhập dữ liệu | CSV/JSON có kiểm tra, transaction và hoàn tác khi lỗi |
 | Danh mục, tìm kiếm, lọc, sắp xếp, phân trang và chi tiết | Mặc định đọc SQLite, giữ trạng thái rỗng/lỗi; dữ liệu mẫu chỉ dùng trong chế độ minh họa |
 | Ảnh | Có ảnh thay thế tự tạo; không gán ảnh thật cho model mô phỏng |
-| Đăng ký, đăng nhập, đăng xuất | Giao diện đăng nhập/đăng ký đã có; khóa mặc định và chỉ mở khi `/api/auth/me` báo `authentication_implemented: true`. Backend vẫn chưa triển khai; yêu cầu hợp lệ trả `501 NOT_IMPLEMENTED` |
-| Lịch sử, lưu đánh giá, gợi ý | Có trang/module và API bảo vệ; chưa có session nên API trả `401 AUTH_REQUIRED` |
+| Đăng ký, đăng nhập, đăng xuất | Hoạt động với SQLite, mật khẩu scrypt và phiên phía máy chủ; giao diện mở theo capability thật |
+| Lịch sử, lưu đánh giá, gợi ý | Chưa đăng nhập: `401 AUTH_REQUIRED`; đã đăng nhập: `501 NOT_IMPLEMENTED` cho nghiệp vụ còn thiếu |
 | Mã hóa đặc trưng và CBF | Đã triển khai độc lập; trả điểm thô cho toàn bộ ứng viên hợp lệ, chưa nối website |
-| UBCF, chuẩn hóa, Hybrid, dự phòng, xếp hạng | Module có tên hàm và ranh giới đầu vào, ném `NotImplementedError` |
+| Lọc, xếp hạng và lý do | Đã triển khai độc lập; chưa nối bộ điều phối |
+| UBCF, chuẩn hóa, Hybrid, dự phòng | Chưa triển khai, ném `NotImplementedError` |
 | Thực nghiệm, chỉ số, chọn trọng số | Chưa triển khai; không sinh kết quả giả |
 
 Các trang gồm danh mục (`/`), chi tiết (`/product-detail.html?id=HP001`), đăng ký, đăng nhập, lịch sử và gợi ý. Không có màn hình chọn thuật toán hay chỉnh trọng số cho người dùng.
@@ -140,11 +142,17 @@ Xem mô tả trách nhiệm và những tệp cần bắt đầu trong tài li�
 
 `alpha=0.5`, các giá trị láng giềng và lưới thử trong cấu hình chỉ là đề xuất ban đầu, không phải kết quả tối ưu. Không sử dụng chúng để viết kết luận nghiên cứu.
 
-## Giao diện tài khoản
+## Tài khoản và phiên đăng nhập
 
-Trang đăng nhập và đăng ký giữ biểu mẫu bị khóa trong bộ khung hiện tại. Nếu không kiểm tra được trạng thái dịch vụ, biểu mẫu tiếp tục khóa và hiển thị thông báo kết nối. Khi backend triển khai xác thực thật, cần cập nhật cả `/api/auth/me`, capabilities tại `/api/health` và kiểm thử hành vi tương ứng. Giao diện chỉ mở khi `authentication_implemented` là boolean `true`.
+Xem [hợp đồng tài khoản](docs/authentication.md). Chạy Express, mở `/register.html`, tạo tài khoản rồi đăng nhập tại `/login.html`. Đăng ký tạo tài khoản nhưng không tự đăng nhập. Sau khi đăng nhập, thanh điều hướng hiển thị tên và nút Đăng xuất; tải lại trang vẫn nhận đúng phiên.
 
-Biểu mẫu dùng `api-client.js`, gửi đúng tên trường API, yêu cầu mật khẩu 8–128 ký tự và chỉ chuyển trang sau phản hồi thành công thật. Không tạo tài khoản/phiên giả hoặc lưu tài khoản vào localStorage khi mạng/API lỗi. Các kiểm thử giao diện trong `tests/auth-ui.test.js` dùng dịch vụ giả lập được tách khỏi luồng chạy website; chúng không chứng minh backend đã hoàn thiện.
+Mỗi tài khoản có mã `ACC_<UUID>` và hồ sơ mới `WEB_<UUID>` với `data_origin=website`. Không tự gán tài khoản vào `U001…` của dữ liệu nghiên cứu, không thêm đánh giá giả. Tài khoản mới có lịch sử rỗng. Cường cần dùng `req.session.accountId`, tra ánh xạ để viết nghiệp vụ đánh giá/lịch sử; không lấy danh tính từ body/query.
+
+Migration `003-account-sessions.sql` được áp dụng tự động khi khởi động hoặc `npm run db:init`; không xóa dữ liệu cũ. Phiên nằm trong SQLite của từng máy, chỉ lưu bản băm token; cookie HttpOnly/SameSite=Lax, Secure ở production. Không cần SESSION_SECRET: mã phiên được tạo ngẫu nhiên và kiểm tra với kho phiên phía máy chủ. Đăng nhập lại thay phiên hiện tại; đăng xuất thu hồi phiên đó. Một tài khoản có thể đăng nhập trên trình duyệt khác bằng phiên riêng.
+
+Biểu mẫu vẫn khóa trong khi kiểm tra dịch vụ hoặc khi không kết nối được backend. Không có localStorage giả đăng nhập. API giới hạn tổng 30 yêu cầu đăng ký/đăng nhập mỗi IP trong 5 phút trên một tiến trình; lỗi 429 có Retry-After. Đây là giới hạn cho bản chạy một máy chủ; khi mở rộng nhiều tiến trình cần kho giới hạn dùng chung.
+
+Nếu chạy sau reverse proxy HTTPS, đặt NODE_ENV=production và APP_ORIGIN bằng origin HTTPS công khai. Không chạy production bằng HTTP vì trình duyệt sẽ không gửi cookie Secure. Bản cục bộ tiếp tục dùng http://127.0.0.1:3000. Không có chức năng xác minh email, quên mật khẩu hoặc gán tài khoản thật vào user mô phỏng trong phạm vi lần này.
 
 ## Bắt đầu đóng góp
 
@@ -162,5 +170,8 @@ Sau khi chạy Express, mở `http://127.0.0.1:3000/?demo=1` để kiểm tra gi
 - Không tìm thấy Express/Bootstrap: chạy `npm ci` tại gốc repository.
 - Danh mục rỗng: kiểm tra đã nhập Products vào đúng `DB_PATH` chưa; khởi tạo không tự thêm dữ liệu.
 - Lỗi nhập CSV: đối chiếu tên cột, ID, giá trị trống và thứ tự nhập; cả lô được hoàn tác nên không có phần nhập dở.
-- API trả `401/501`: xem bảng trạng thái; đây chưa phải bộ chức năng hoàn chỉnh.
+- API trả `401/501`: chưa đăng nhập trả 401; đăng nhập rồi nhưng nghiệp vụ đánh giá/gợi ý chưa triển khai trả 501.
+- API tài khoản trả `429`: đợi theo Retry-After; không bấm gửi lặp liên tục.
+- Mất phiên khi đổi 127.0.0.1 sang localhost là bình thường vì cookie thuộc host khác nhau.
+- Tài khoản không có trong Users U001… là đúng: hồ sơ website có tiền tố WEB_.
 - Không sửa trực tiếp migration đã áp dụng: bổ sung migration tiếp theo và hướng dẫn cập nhật.
