@@ -1,20 +1,23 @@
 import { validateCredentials } from '../validators/auth.validator.js';
-import { registerAccount, loginAccount, logoutAccount } from '../services/auth.service.js';
+import { registerAccount, loginAccount } from '../services/auth.service.js';
 
 export const authController = {
-  me(_req, res) {
-    res.json({ success: true, data: { authenticated: false, user: null, authentication_implemented: false } });
+  me(req, res) {
+    res.json({ success: true, data: { authenticated: Boolean(req.user), user: req.user, authentication_implemented: true } });
   },
   async register(req, res) {
     validateCredentials(req.body, { registration: true });
-    res.status(201).json({ success: true, data: await registerAccount(req.body) });
+    const user = await registerAccount(req.app.locals.db, req.body);
+    res.status(201).json({ success: true, data: { user } });
   },
   async login(req, res) {
     validateCredentials(req.body);
-    res.json({ success: true, data: await loginAccount(req.body) });
+    const user = await loginAccount(req.app.locals.db, req.body);
+    req.app.locals.sessions.start(req, res, user);
+    res.json({ success: true, data: { user } });
   },
-  async logout(req, res) {
-    await logoutAccount(req.session);
+  logout(req, res) {
+    req.app.locals.sessions.logout(req, res);
     res.json({ success: true, data: null });
   },
 };

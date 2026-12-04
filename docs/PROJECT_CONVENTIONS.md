@@ -49,7 +49,7 @@ Giữ chính xác chữ hoa/thường trong đường dẫn để chạy đượ
 - Hiển thị đang tải, rỗng, lỗi, thiếu lịch sử và dự phòng đúng trạng thái thực tế.
 - Dữ liệu từ API đưa vào DOM bằng `textContent` hoặc thuộc tính an toàn; không ghép nội dung người dùng vào `innerHTML`.
 - Ảnh thiếu/lỗi dùng placeholder tự tạo. Sản phẩm mô phỏng phải được nhận diện, không hiển thị như sản phẩm thương mại đã xác minh.
-- Các biểu mẫu tài khoản/đánh giá trong khung bị vô hiệu hóa. Chỉ bật sau khi có backend thật; không lưu mật khẩu vào localStorage hoặc tạo đăng nhập giả.
+- Biểu mẫu tài khoản mở khi /api/auth/me xác nhận authentication_implemented=true; đánh giá vẫn khóa đến khi có nghiệp vụ thật. Không lưu mật khẩu vào localStorage hoặc tạo đăng nhập giả.
 
 ## 5. Dữ liệu và định danh
 
@@ -89,9 +89,9 @@ Trong bản khung, `name`, `brand`, giá, kiểu đeo, kết nối, ANC, microph
 
 Migration dự kiến gồm Accounts (`account_id`, `email`, `password_hash`, `full_name`, `created_at`) và User_Account_Mapping (`account_id`, `user_id`). Một account liên kết tối đa một profile; một profile không liên kết nhiều account.
 
-`account_id` độc lập `Uxxx`. Cách cấp profile cho tài khoản mới và dữ liệu demo **chưa được triển khai/chốt bằng mã**. Trước khi viết xác thực, xác nhận namespace cho profile website và cách tách lịch sử vận hành; không tự gán tài khoản mới vào một người dùng mô phỏng có sẵn. Nếu quyết định làm thay đổi thiết kế, thêm migration mới và cập nhật hợp đồng.
+`account_id` dùng `ACC_<UUID>`, độc lập `Uxxx`. Mỗi lần đăng ký tạo hồ sơ `WEB_<UUID>` mới, `data_origin=website`, cùng account và mapping trong một transaction. Không lấy user_id/account_id do browser gửi để chọn hoặc ghép hồ sơ. Không gán tài khoản đăng ký thật vào user mô phỏng có lịch sử sẵn; chưa có công cụ gán tài khoản demo vào profile nghiên cứu. Tập Train/Validation/Test được giữ ngoài dữ liệu vận hành và không tự thay đổi khi có tài khoản mới.
 
-Sau khi triển khai session, API lấy `accountId` từ session đã xác minh, tra ánh xạ để xử lý rating/history/recommendation. Không tin `user_id` hoặc `account_id` do browser gửi để chọn danh tính. Chỉ lưu mật khẩu băm; phản hồi không chứa mật khẩu hoặc mã băm.
+Session đã triển khai. API lấy `accountId` từ session đã xác minh, tra ánh xạ để xử lý rating/history/recommendation. Không tin `user_id` hoặc `account_id` do browser gửi để chọn danh tính. Chỉ lưu mật khẩu băm; phản hồi không chứa mật khẩu hoặc mã băm.
 
 ## 6. API và xử lý lỗi
 
@@ -102,19 +102,19 @@ Phản hồi thành công: `{ "success": true, "data": ... }`, có thể có `me
 | `GET /api/health` | Tình trạng máy chủ/SQLite và capabilities | Hoạt động |
 | `GET /api/products?q=...` | `data` là mảng Products; `meta.total`; q tối đa 100 ký tự | Hoạt động, chưa có dữ liệu mặc định |
 | `GET /api/products/:productId` | Một Products; 400 mã sai, 404 không tồn tại | Hoạt động |
-| `GET /api/auth/me` | `{authenticated,user,authentication_implemented}` | Luôn chưa đăng nhập, capability false |
-| `POST /api/auth/register` | `{full_name,email,password,confirm_password}` | Kiểm tra sơ bộ rồi 501 |
-| `POST /api/auth/login` | `{email,password}` | Kiểm tra sơ bộ rồi 501 |
-| `POST /api/auth/logout` | Session hiện tại | 501 |
-| `GET /api/ratings/me` | Lịch sử của session hiện tại | 401 khi chưa có session; nghiệp vụ chưa có |
-| `PUT /api/ratings/:productId` | Body chỉ `{rating}` | 401; validator số nguyên 1–5 đã có |
-| `GET /api/recommendations` | Gợi ý của session hiện tại | 401; điều phối chưa có |
+| `GET /api/auth/me` | `{authenticated,user,authentication_implemented}` | Trả trạng thái phiên thật; capability true |
+| `POST /api/auth/register` | `{full_name,email,password,confirm_password}` | Hoạt động: đăng ký 201, đăng nhập 200; dữ liệu sai 400 |
+| `POST /api/auth/login` | `{email,password}` | Hoạt động: đăng ký 201, đăng nhập 200; dữ liệu sai 400 |
+| `POST /api/auth/logout` | Session hiện tại | Thu hồi phiên, xóa cookie; 200 kể cả khi chưa đăng nhập |
+| `GET /api/ratings/me` | Lịch sử của session hiện tại | 401 nếu chưa đăng nhập; 501 nếu đã đăng nhập, nghiệp vụ chưa có |
+| `PUT /api/ratings/:productId` | Body chỉ `{rating}` | 401 nếu chưa đăng nhập; 501 cho yêu cầu hợp lệ đã đăng nhập, nghiệp vụ chưa có |
+| `GET /api/recommendations` | Gợi ý của session hiện tại | 401 nếu chưa đăng nhập; 501 nếu đã đăng nhập, điều phối chưa có |
 
 Không thêm `user_id` hoặc tham số thuật toán vào yêu cầu giao diện. Khi hoàn thiện auth, payload `user` nên chỉ chứa định danh và thông tin hiển thị cần thiết. Khi hoàn thiện lịch sử, danh sách trả mã sản phẩm, thông tin hiển thị, rating, timestamp; thống nhất bổ sung contract cùng PR.
 
 Đầu ra gợi ý dự kiến: `data: {status,items}`, mỗi item gồm trường sản phẩm cần hiển thị, `reason`, `rank`. `status` dùng `personalized`, `fallback` hoặc `insufficient_history`; lỗi mạng/server dùng HTTP error, không giả thành thiếu lịch sử. Danh sách trả tối đa 5 sản phẩm, không thêm trùng để đủ số lượng.
 
-`400` dữ liệu sai, `401` chưa đăng nhập, `404` không tìm thấy, `501 NOT_IMPLEMENTED` phần chưa triển khai, `500` lỗi nội bộ. Không trả stack trace, SQL hoặc dữ liệu mật khẩu. Không dùng 200 kèm thông báo thành công cho thao tác chưa thực hiện.
+`400` dữ liệu sai, `401` chưa đăng nhập/sai thông tin xác thực, `403` nguồn yêu cầu không hợp lệ, `409` email đã dùng hoặc hồ sơ chưa sẵn sàng, `429` quá nhiều yêu cầu tài khoản, `404` không tìm thấy, `501 NOT_IMPLEMENTED` phần chưa triển khai, `500` lỗi nội bộ. Không trả stack trace, SQL hoặc dữ liệu mật khẩu. Không dùng 200 kèm thông báo thành công cho thao tác chưa thực hiện.
 
 ## 7. Thuật toán và hợp đồng điểm
 
@@ -141,7 +141,7 @@ Trước Hybrid, chuẩn hóa điểm riêng từng phương pháp trên tập �
 
 CBF/UBCF phải cung cấp điểm cho toàn bộ ứng viên hợp lệ khi phục vụ Hybrid, không cắt mỗi danh sách còn Top-5 trước khi kết hợp. Lọc sản phẩm đã đánh giá và trùng, áp dụng quy tắc hòa ổn định rồi lấy tối đa 5. Không hiển thị điểm ranking thành sao đánh giá, không suy diễn lời giải thích từ hành vi mua hàng chưa thu thập.
 
-Mã hóa đặc trưng và CBF đã triển khai độc lập, xem [hợp đồng CBF](cbf.md) về trạng thái và evidence. Các module còn lại vẫn là ranh giới khung chưa triển khai. Không có kết quả Pearson/Hybrid hoặc thực nghiệm hoàn chỉnh.
+Mã hóa đặc trưng và CBF đã triển khai độc lập, xem [hợp đồng CBF](cbf.md) về trạng thái và evidence. Ranker và reason-builder đã triển khai độc lập. UBCF, chuẩn hóa, Hybrid và dự phòng vẫn chưa triển khai. Không có kết quả Pearson/Hybrid hoặc thực nghiệm hoàn chỉnh.
 
 ## 8. Vận hành, demo và thực nghiệm
 
@@ -159,7 +159,7 @@ Kết quả cần lưu cấu hình, phiên bản dữ liệu/mã, số người 
 
 ## 9. Cấu hình và thư viện
 
-Giữ `.env.example` làm mẫu; `.env`, session secret và SQLite runtime không commit. Chỉ một điểm kết nối SQLite được dùng chung. Migration đã áp dụng không sửa trực tiếp; thêm tệp SQL có số thứ tự tiếp theo. `db:init` không xóa bảng hay reset dữ liệu.
+Giữ `.env.example` làm mẫu; `.env` và SQLite runtime không commit. Phiên ngẫu nhiên lưu bản băm trong Account_Sessions; xem [hợp đồng tài khoản](authentication.md). Chỉ một điểm kết nối SQLite được dùng chung. Migration đã áp dụng không sửa trực tiếp; thêm tệp SQL có số thứ tự tiếp theo. `db:init` không xóa bảng hay reset dữ liệu.
 
 Khi bổ sung thư viện, giải thích nhu cầu, cập nhật cả `package.json` và lockfile, kiểm tra cài lại bằng `npm ci`. Không thêm dependency chỉ để thực hiện chức năng đã có sẵn trong Node/Bootstrap.
 

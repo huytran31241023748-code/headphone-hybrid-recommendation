@@ -21,7 +21,7 @@ test('health checks SQLite and reports unfinished capabilities honestly', async 
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.data.database, 'ok');
-  assert.equal(body.data.features.authentication, false);
+  assert.equal(body.data.features.authentication, true);
   assert.equal(body.data.features.recommendations, false);
 });
 
@@ -39,15 +39,16 @@ test('catalog is empty until explicitly imported; then list/search/detail read S
   assert.equal((await fetch(`${base}/api/products?q=a&q=b`)).status, 400);
 });
 
-test('unfinished auth rejects valid-looking requests with 501 and never creates accounts', async (t) => {
+test('registration creates an account and separate website profile without automatically logging in', async (t) => {
   const { db, base } = await start(t);
   const response = await fetch(`${base}/api/auth/register`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ full_name: 'Test', email: 'test@example.com', password: 'Testpass123', confirm_password: 'Testpass123' }),
   });
-  assert.equal(response.status, 501);
-  assert.equal((await response.json()).error.code, 'NOT_IMPLEMENTED');
-  assert.equal(db.prepare('SELECT COUNT(*) n FROM Accounts').get().n, 0);
+  assert.equal(response.status, 201);
+  const body = await response.json();
+  assert.match(body.data.user.user_id, /^WEB_/);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM Accounts').get().n, 1);
   assert.equal((await (await fetch(`${base}/api/auth/me`)).json()).data.authenticated, false);
 });
 
