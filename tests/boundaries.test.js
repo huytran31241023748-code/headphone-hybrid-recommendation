@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreContentBased } from '../src/recommendation/cbf.js';
 import { scoreCollaborative } from '../src/recommendation/ubcf.js';
 import { combineHybridScores } from '../src/recommendation/hybrid.js';
 import { calculateMetrics } from '../experiments/metrics.js';
@@ -9,7 +8,7 @@ import { validateRating } from '../src/validators/rating.validator.js';
 import { readConfig } from '../src/config/env.js';
 
 test('unimplemented algorithms and metrics do not fabricate research results', () => {
-  for (const fn of [scoreContentBased, scoreCollaborative, combineHybridScores, calculateMetrics]) {
+  for (const fn of [scoreCollaborative, combineHybridScores, calculateMetrics]) {
     assert.throws(() => fn({}), NotImplementedError);
   }
 });

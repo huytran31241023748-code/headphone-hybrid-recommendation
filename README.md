@@ -2,7 +2,7 @@
 
 Xây dựng và đánh giá hệ thống gợi ý sản phẩm tai nghe cá nhân hóa trên website thương mại điện tử bằng phương pháp Hybrid Recommendation.
 
-Đây là bộ khung để phát triển theo từng chức năng. Danh mục đọc dữ liệu SQLite đã hoạt động; xác thực, lưu đánh giá, thuật toán và thực nghiệm **chưa được triển khai**. Những phần này không trả dữ liệu thành công giả.
+Đây là bộ khung để phát triển theo từng chức năng. Danh mục đọc dữ liệu SQLite đã hoạt động; module mã hóa đặc trưng và CBF đã có kiểm thử độc lập. Xác thực, lưu đánh giá, UBCF, Hybrid và thực nghiệm **chưa được triển khai**. Những phần này không trả dữ liệu thành công giả.
 
 ## Tài liệu cần đọc
 
@@ -66,10 +66,15 @@ Các lệnh chạy website và cơ sở dữ liệu tự đọc `.env` nếu có
 | Ảnh | Có ảnh thay thế tự tạo; không gán ảnh thật cho model mô phỏng |
 | Đăng ký, đăng nhập, đăng xuất | Giao diện đăng nhập/đăng ký đã có; khóa mặc định và chỉ mở khi `/api/auth/me` báo `authentication_implemented: true`. Backend vẫn chưa triển khai; yêu cầu hợp lệ trả `501 NOT_IMPLEMENTED` |
 | Lịch sử, lưu đánh giá, gợi ý | Có trang/module và API bảo vệ; chưa có session nên API trả `401 AUTH_REQUIRED` |
-| CBF, UBCF, chuẩn hóa, Hybrid, dự phòng, xếp hạng | Module có tên hàm và ranh giới đầu vào, ném `NotImplementedError` |
+| Mã hóa đặc trưng và CBF | Đã triển khai độc lập; trả điểm thô cho toàn bộ ứng viên hợp lệ, chưa nối website |
+| UBCF, chuẩn hóa, Hybrid, dự phòng, xếp hạng | Module có tên hàm và ranh giới đầu vào, ném `NotImplementedError` |
 | Thực nghiệm, chỉ số, chọn trọng số | Chưa triển khai; không sinh kết quả giả |
 
 Các trang gồm danh mục (`/`), chi tiết (`/product-detail.html?id=HP001`), đăng ký, đăng nhập, lịch sử và gợi ý. Không có màn hình chọn thuật toán hay chỉnh trọng số cho người dùng.
+
+## Module CBF
+
+Xem [hợp đồng CBF](docs/cbf.md). CBF dùng ES Modules tại `src/recommendation/`, nhận dữ liệu truyền vào và trả `scores` cho toàn bộ ứng viên; chưa tạo gợi ý hoàn chỉnh trên website. Bộ 150 bản ghi tại `tests/fixtures/cbf-products.json` được giữ từ đóng góp ban đầu để kiểm tra tương thích, không được coi là bộ dữ liệu vận hành/nghiên cứu đã nghiệm thu hoặc kết quả thực nghiệm. Chạy `node --test tests/cbf.test.js` để kiểm tra.
 
 ## Nhập dữ liệu danh mục
 

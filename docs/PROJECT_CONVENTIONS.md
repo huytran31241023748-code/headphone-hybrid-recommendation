@@ -141,7 +141,7 @@ Trước Hybrid, chuẩn hóa điểm riêng từng phương pháp trên tập �
 
 CBF/UBCF phải cung cấp điểm cho toàn bộ ứng viên hợp lệ khi phục vụ Hybrid, không cắt mỗi danh sách còn Top-5 trước khi kết hợp. Lọc sản phẩm đã đánh giá và trùng, áp dụng quy tắc hòa ổn định rồi lấy tối đa 5. Không hiển thị điểm ranking thành sao đánh giá, không suy diễn lời giải thích từ hành vi mua hàng chưa thu thập.
 
-Các file hiện chỉ là ranh giới module và ném `NotImplementedError`. Không có kết quả Cosine/Pearson/Hybrid trong bộ khung.
+Mã hóa đặc trưng và CBF đã triển khai độc lập, xem [hợp đồng CBF](cbf.md) về trạng thái và evidence. Các module còn lại vẫn là ranh giới khung chưa triển khai. Không có kết quả Pearson/Hybrid hoặc thực nghiệm hoàn chỉnh.
 
 ## 8. Vận hành, demo và thực nghiệm
 
