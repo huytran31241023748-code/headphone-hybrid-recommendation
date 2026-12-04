@@ -6,16 +6,118 @@
   <meta name="description" content="Website thử nghiệm gợi ý tai nghe cá nhân hóa bằng Hybrid Recommendation.">
   <title>Danh mục | Tai nghe</title>
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/catalog.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/catalog.css">
 </head>
 <body>
   <a href="#main-content" class="visually-hidden-focusable">Đến nội dung chính</a>
   <header class="site-header" id="site-header"></header>
   <div class="scaffold-note"><div class="page-shell">Bản khung đang phát triển · Đăng nhập, đánh giá và gợi ý chưa hoạt động.</div></div>
-  <main class="page-shell" id="main-content">
-<div class="catalog-heading"><div><p class="eyebrow">KHÁM PHÁ TAI NGHE</p><h1>Tìm tai nghe phù hợp với bạn</h1><p class="lead-copy">Xem thông tin sản phẩm và khám phá gợi ý theo sở thích khi hệ thống được hoàn thiện.</p></div><p id="product-count" class="muted" aria-live="polite"></p></div>
-<form id="catalog-search" class="catalog-search" role="search"><label class="visually-hidden" for="search-query">Tên sản phẩm hoặc thương hiệu</label><input class="form-control" id="search-query" maxlength="100" placeholder="Tìm theo tên hoặc thương hiệu"><button class="btn btn-primary" type="submit">Tìm kiếm</button></form>
-<div id="catalog-results" aria-live="polite"><p>Đang tải danh mục…</p></div></main>
+
+  <main class="page-shell py-4" id="main-content">
+    <section class="catalog-header-card d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <p class="eyebrow mb-1">KHÁM PHÁ TAI NGHE</p>
+        <h1 class="h3 fw-bold mb-1">Danh mục tai nghe</h1>
+        <p class="text-secondary mb-0">Tra cứu thông số, lọc theo nhu cầu sử dụng và khám phá gợi ý phù hợp với sở thích của bạn.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <div class="catalog-stat-box">
+          <div class="catalog-stat-label">Tổng số mẫu</div>
+          <div class="catalog-stat-value" id="product-count">Đang tải...</div>
+        </div>
+        <div class="catalog-stat-box">
+          <div class="catalog-stat-label">Nguồn dữ liệu</div>
+          <div class="catalog-stat-value" id="data-source-badge">Đang kiểm tra</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="row g-4">
+      <aside class="col-lg-3">
+        <form id="catalog-search" class="filter-sidebar" role="search">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold">Bộ lọc tìm kiếm</span>
+            <button type="button" id="reset-filters" class="btn btn-link btn-sm p-0 text-decoration-none">Đặt lại</button>
+          </div>
+
+          <div class="mb-3">
+            <label class="filter-group-title d-block" for="search-query">Tìm kiếm nhanh</label>
+            <input class="form-control form-control-sm" id="search-query" maxlength="100" placeholder="Tên model hoặc hãng...">
+          </div>
+
+          <div class="mb-3">
+            <label class="filter-group-title d-block" for="filter-brand">Thương hiệu</label>
+            <select class="form-select form-select-sm" id="filter-brand">
+              <option value="">Tất cả thương hiệu</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="filter-group-title d-block" for="filter-wear">Kiểu đeo</label>
+            <select class="form-select form-select-sm" id="filter-wear">
+              <option value="">Tất cả kiểu đeo</option>
+              <option value="In-ear">In-ear (Nhét tai)</option>
+              <option value="Over-ear">Over-ear (Chụp tai)</option>
+              <option value="On-ear">On-ear (Áp tai)</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="filter-group-title d-block" for="filter-connection">Kết nối</label>
+            <select class="form-select form-select-sm" id="filter-connection">
+              <option value="">Tất cả kết nối</option>
+              <option value="Bluetooth">Không dây (Bluetooth)</option>
+              <option value="Wired">Có dây</option>
+              <option value="Both">Bluetooth và có dây</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="filter-group-title d-block" for="filter-anc">Chống ồn chủ động</label>
+            <select class="form-select form-select-sm" id="filter-anc">
+              <option value="">Tất cả</option>
+              <option value="1">Có chống ồn (ANC)</option>
+              <option value="0">Không có ANC</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="filter-group-title d-block" for="filter-price">Mức giá</label>
+            <select class="form-select form-select-sm" id="filter-price">
+              <option value="">Tất cả mức giá</option>
+              <option value="under-500">Dưới 500.000 ₫</option>
+              <option value="500-1500">500.000 ₫ – 1.500.000 ₫</option>
+              <option value="1500-3000">1.500.000 ₫ – 3.000.000 ₫</option>
+              <option value="over-3000">Trên 3.000.000 ₫</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary btn-sm w-100" type="submit">Áp dụng lọc</button>
+        </form>
+      </aside>
+
+      <section class="col-lg-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-center bg-white border rounded-3 px-3 py-2 mb-3 gap-2">
+          <span class="small text-secondary" id="showing-summary">Hiển thị danh sách sản phẩm</span>
+          <div class="d-flex align-items-center gap-2">
+            <label for="sort-by" class="small text-secondary text-nowrap mb-0">Sắp xếp theo:</label>
+            <select id="sort-by" class="form-select form-select-sm" style="width: auto;">
+              <option value="default">Mặc định (HP001 – HP150)</option>
+              <option value="price-asc">Giá: Thấp đến cao</option>
+              <option value="price-desc">Giá: Cao đến thấp</option>
+              <option value="battery-desc">Thời lượng pin cao nhất</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="catalog-results" aria-live="polite"><p>Đang tải danh mục…</p></div>
+        <nav id="catalog-pagination" class="mt-4 d-flex justify-content-center" aria-label="Phân trang danh mục"></nav>
+      </section>
+    </div>
+  </main>
+
   <footer class="site-footer"><div class="page-shell">Tai nghe · Website thử nghiệm hệ thống gợi ý cá nhân hóa.</div></footer>
   <script type="module" src="/js/pages/catalog.js"></script>
 </body>
