@@ -2251,7 +2251,7 @@ export const MOCK_HEADPHONES = [
     "image_url": "https://product.hstatic.net/200000722513/product/gg8eh9a3_d2b2d4b1a1ea4cbc90c1f8cf559ec020.png",
     "description": "Thiết kế Over-ear, kết nối Bluetooth và có dây. Không có ANC; không đồng nhất lọc ồn micro với ANC. Giá mô phỏng theo mức bán lẻ Việt Nam. Pin tối đa 50 giờ (tối đa)."
   }
-];
+].map(product => ({ ...product, data_origin: 'simulated' }));
 
 export function formatCurrencyVND(amount) {
   if (typeof amount !== 'number' || Number.isNaN(amount)) return 'Liên hệ';

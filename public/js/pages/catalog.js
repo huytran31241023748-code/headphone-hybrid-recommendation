@@ -1,8 +1,7 @@
 import { mountHeader } from '../components/site-header.js';
 import { showStatus } from '../components/status-panel.js';
 import { productCard } from '../components/product-card.js';
-import { apiRequest } from '../core/api-client.js';
-import { MOCK_HEADPHONES } from '../core/mock-data.js';
+import { fetchProducts } from '../core/products-api.js';
 
 mountHeader('catalog');
 
@@ -21,6 +20,7 @@ const priceSelect = document.querySelector('#filter-price');
 const sortSelect = document.querySelector('#sort-by');
 
 const PAGE_SIZE = 12;
+const demo = new URLSearchParams(location.search).get('demo') === '1';
 let allProducts = [];
 let filteredProducts = [];
 let currentPage = 1;
@@ -53,7 +53,7 @@ function applyFiltersAndRender(resetPage = true) {
     }
     if (brand && item.brand !== brand) return false;
     if (wear && (item.wear_type || '').toLowerCase() !== wear.toLowerCase()) return false;
-    if (conn && !(item.connection || '').toLowerCase().includes(conn.toLowerCase())) return false;
+    if (conn && item.connection !== conn && !(item.connection === 'Both' && ['Bluetooth', 'Wired'].includes(conn))) return false;
     if (anc !== '' && String(item.anc) !== anc) return false;
 
     const price = Number(item.price_vnd) || 0;
@@ -82,7 +82,7 @@ function renderPage() {
 
   if (!filteredProducts.length) {
     summaryEl.textContent = '0 sản phẩm phù hợp';
-    showStatus(container, 'Không tìm thấy sản phẩm', 'Thử thay đổi từ khóa hoặc đặt lại bộ lọc để xem toàn bộ danh mục.');
+    showStatus(container, allProducts.length ? 'Không tìm thấy sản phẩm phù hợp' : 'Danh mục chưa có dữ liệu', allProducts.length ? 'Thử thay đổi từ khóa hoặc đặt lại bộ lọc.' : 'Chưa có sản phẩm được nhập vào cơ sở dữ liệu.');
     return;
   }
 
@@ -99,7 +99,7 @@ function renderPage() {
   for (const product of pageItems) {
     const col = document.createElement('div');
     col.className = 'col-sm-6 col-xl-4';
-    col.append(productCard(product));
+    col.append(productCard(product, { demo }));
     grid.append(col);
   }
   container.replaceChildren(grid);
@@ -142,17 +142,14 @@ function renderPage() {
 async function initCatalog() {
   showStatus(container, 'Đang tải danh mục', 'Vui lòng đợi trong giây lát.');
   try {
-    const result = await apiRequest('/products?limit=200');
-    if (Array.isArray(result.data) && result.data.length > 0) {
-      allProducts = result.data;
-      sourceBadgeEl.textContent = 'API SQLite';
-    } else {
-      allProducts = MOCK_HEADPHONES;
-      sourceBadgeEl.textContent = 'Dữ liệu mẫu (150)';
-    }
-  } catch {
-    allProducts = MOCK_HEADPHONES;
-    sourceBadgeEl.textContent = 'Dữ liệu mẫu (150)';
+    allProducts = await fetchProducts({ demo });
+    sourceBadgeEl.textContent = demo ? 'Dữ liệu minh họa · Không lưu đánh giá' : 'API SQLite';
+  } catch (error) {
+    countEl.textContent = 'Không tải được';
+    sourceBadgeEl.textContent = 'Lỗi kết nối dữ liệu';
+    summaryEl.textContent = 'Chưa tải được danh mục';
+    showStatus(container, 'Không tải được danh mục', error.message || 'Vui lòng tải lại trang để thử lại.', { error: true });
+    return;
   }
 
   populateBrandOptions(allProducts);

@@ -1,6 +1,6 @@
 import { formatPrice, productImage } from '../core/formatters.js';
 
-export function productCard(product, { reason } = {}) {
+export function productCard(product, { reason, demo = false } = {}) {
   const card = document.createElement('article');
   card.className = 'product-card h-100 d-flex flex-column';
 
@@ -42,6 +42,12 @@ export function productCard(product, { reason } = {}) {
   specs.textContent = specItems.join(' • ') || 'Thông số tiêu chuẩn';
 
   body.append(brand, title, specs);
+  if (product.data_origin === 'simulated') {
+    const origin = document.createElement('p');
+    origin.className = 'data-badge align-self-start';
+    origin.textContent = 'Dữ liệu mô phỏng';
+    body.append(origin);
+  }
 
   // Giữ nguyên slot hiển thị lý do gợi ý cho phần việc của Quyên
   if (reason) {
@@ -58,7 +64,7 @@ export function productCard(product, { reason } = {}) {
   const priceLabel = document.createElement('div');
   priceLabel.className = 'text-secondary';
   priceLabel.style.fontSize = '0.7rem';
-  priceLabel.textContent = 'Giá niêm yết';
+  priceLabel.textContent = product.data_origin === 'simulated' ? 'Giá mô phỏng' : 'Giá tham khảo';
 
   const price = document.createElement('div');
   price.className = 'fw-bold text-dark';
@@ -67,7 +73,7 @@ export function productCard(product, { reason } = {}) {
 
   const link = document.createElement('a');
   link.className = 'btn btn-card-detail';
-  link.href = `/product-detail.html?id=${encodeURIComponent(product.product_id)}`;
+  link.href = `/product-detail.html?id=${encodeURIComponent(product.product_id)}${demo ? '&demo=1' : ''}`;
   link.textContent = 'Xem chi tiết →';
 
   footer.append(priceWrap, link);

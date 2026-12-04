@@ -62,7 +62,7 @@ Các lệnh chạy website và cơ sở dữ liệu tự đọc `.env` nếu có
 | --- | --- |
 | Express, SQLite, migration, health | Hoạt động; khởi tạo lại không xóa dữ liệu |
 | Nhập dữ liệu | CSV/JSON có kiểm tra, transaction và hoàn tác khi lỗi |
-| Danh mục, tìm theo tên/hãng, chi tiết | Đọc dữ liệu thực sự đã nhập vào SQLite |
+| Danh mục, tìm kiếm, lọc, sắp xếp, phân trang và chi tiết | Mặc định đọc SQLite, giữ trạng thái rỗng/lỗi; dữ liệu mẫu chỉ dùng trong chế độ minh họa |
 | Ảnh | Có ảnh thay thế tự tạo; không gán ảnh thật cho model mô phỏng |
 | Đăng ký, đăng nhập, đăng xuất | Biểu mẫu bị vô hiệu hóa; API trả `501 NOT_IMPLEMENTED` với yêu cầu hợp lệ |
 | Lịch sử, lưu đánh giá, gợi ý | Có trang/module và API bảo vệ; chưa có session nên API trả `401 AUTH_REQUIRED` |
@@ -138,6 +138,12 @@ Xem mô tả trách nhiệm và những tệp cần bắt đầu trong tài li�
 ## Bắt đầu đóng góp
 
 Đọc [quy trình cộng tác](CONTRIBUTING.md), cập nhật `main` và tạo nhánh theo chức năng. Khi kiểm tra một phần chưa có nghiệp vụ, trạng thái `401/501` là ranh giới khung đã công bố; thay bằng hành vi thực tế và kiểm thử tương ứng khi triển khai.
+
+## Xem thử giao diện danh mục
+
+Sau khi chạy Express, mở `http://127.0.0.1:3000/?demo=1` để kiểm tra giao diện bằng 150 bản ghi minh họa. Chế độ này được ghi rõ trên giao diện, không nhập dữ liệu vào SQLite và không lưu đánh giá. Liên kết từ thẻ sản phẩm giữ tham số `demo=1` khi mở trang chi tiết. Không coi giá và dữ liệu minh họa là dữ liệu thương mại đã xác minh.
+
+Đường dẫn mặc định `/` và trang chi tiết không có `demo=1` chỉ đọc API thật; API rỗng, lỗi mạng hoặc 404 không tự chuyển sang mẫu. CSS thẻ sản phẩm nằm trong `components.css` để trang gợi ý có thể dùng chung.
 
 ## Khắc phục nhanh
 

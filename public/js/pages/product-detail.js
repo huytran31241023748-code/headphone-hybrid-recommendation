@@ -1,15 +1,15 @@
 import { mountHeader } from '../components/site-header.js';
 import { showStatus } from '../components/status-panel.js';
 import { mountRatingForm } from '../components/rating-form.js';
-import { apiRequest } from '../core/api-client.js';
+import { fetchProduct } from '../core/products-api.js';
 import { formatPrice, productImage } from '../core/formatters.js';
-import { MOCK_HEADPHONES } from '../core/mock-data.js';
 
 mountHeader('catalog');
 
 const root = document.querySelector('#product-content');
 const codeBadge = document.querySelector('#product-code-badge');
 const id = new URLSearchParams(location.search).get('id');
+const demo = new URLSearchParams(location.search).get('demo') === '1';
 
 function renderProductDetail(product) {
   document.title = `${product.name} | Tai nghe`;
@@ -59,7 +59,7 @@ function renderProductDetail(product) {
 
   const priceNote = document.createElement('span');
   priceNote.className = 'small text-secondary';
-  priceNote.textContent = 'Giá niêm yết tham khảo';
+  priceNote.textContent = product.data_origin === 'simulated' ? 'Giá mô phỏng' : 'Giá tham khảo';
   priceRow.append(price, priceNote);
 
   // Lưới 6 thẻ thông số mini
@@ -70,9 +70,9 @@ function renderProductDetail(product) {
     ['Thương hiệu', product.brand],
     ['Kiểu đeo', product.wear_type],
     ['Kết nối', product.connection],
-    ['Chống ồn (ANC)', product.anc === 1 ? 'Có chống ồn chủ động' : 'Không'],
-    ['Thời lượng pin', product.battery_hours ? `${product.battery_hours} giờ` : 'Không dùng pin / Theo thiết bị'],
-    ['Kháng nước & Mic', `${product.water_resistance || 'Không'} • Mic: ${product.microphone || 'Có'}`]
+    ['Chống ồn (ANC)', product.anc === 1 ? 'Có chống ồn chủ động' : product.anc === 0 ? 'Không' : 'Chưa có thông tin'],
+    ['Thời lượng pin', product.battery_hours == null ? 'Chưa có thông tin / Không áp dụng' : `${product.battery_hours} giờ`],
+    ['Kháng nước & Mic', `${product.water_resistance || 'Chưa có thông tin'} • Mic: ${!product.microphone || product.microphone === 'Unknown' ? 'Chưa có thông tin' : product.microphone}`]
   ];
 
   for (const [label, value] of specList) {
@@ -125,7 +125,8 @@ function renderProductDetail(product) {
   // Khu vực đánh giá 1-5 sao dành cho Yến
   const ratingSection = document.createElement('section');
   ratingSection.className = 'detail-card';
-  mountRatingForm(ratingSection);
+  if (demo) showStatus(ratingSection, 'Dữ liệu minh họa', 'Chế độ này chỉ dùng để xem giao diện, không lưu đánh giá vào hệ thống.');
+  else mountRatingForm(ratingSection);
 
   root.replaceChildren(card, ratingSection);
 }
@@ -136,20 +137,10 @@ async function load() {
   }
 
   try {
-    const { data: product } = await apiRequest(`/products/${encodeURIComponent(id)}`);
-    if (product) {
-      return renderProductDetail(product);
-    }
-  } catch {
-    // Fallback sang dữ liệu mẫu 150 sản phẩm nếu API chưa sẵn sàng
+    return renderProductDetail(await fetchProduct(id, { demo }));
+  } catch (error) {
+    showStatus(root, error.status === 404 ? 'Không tìm thấy sản phẩm' : 'Không tải được sản phẩm', error.message || 'Vui lòng tải lại trang để thử lại.', { error: true });
   }
-
-  const mockProduct = MOCK_HEADPHONES.find((item) => item.product_id === id);
-  if (mockProduct) {
-    return renderProductDetail(mockProduct);
-  }
-
-  showStatus(root, 'Không tìm thấy sản phẩm', `Mã sản phẩm "${id}" không tồn tại trong danh mục.`, { error: true });
 }
 
 load();
