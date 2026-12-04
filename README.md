@@ -64,7 +64,7 @@ Các lệnh chạy website và cơ sở dữ liệu tự đọc `.env` nếu có
 | Nhập dữ liệu | CSV/JSON có kiểm tra, transaction và hoàn tác khi lỗi |
 | Danh mục, tìm theo tên/hãng, chi tiết | Đọc dữ liệu thực sự đã nhập vào SQLite |
 | Ảnh | Có ảnh thay thế tự tạo; không gán ảnh thật cho model mô phỏng |
-| Đăng ký, đăng nhập, đăng xuất | Biểu mẫu bị vô hiệu hóa; API trả `501 NOT_IMPLEMENTED` với yêu cầu hợp lệ |
+| Đăng ký, đăng nhập, đăng xuất | Giao diện đăng nhập/đăng ký đã có; khóa mặc định và chỉ mở khi `/api/auth/me` báo `authentication_implemented: true`. Backend vẫn chưa triển khai; yêu cầu hợp lệ trả `501 NOT_IMPLEMENTED` |
 | Lịch sử, lưu đánh giá, gợi ý | Có trang/module và API bảo vệ; chưa có session nên API trả `401 AUTH_REQUIRED` |
 | CBF, UBCF, chuẩn hóa, Hybrid, dự phòng, xếp hạng | Module có tên hàm và ranh giới đầu vào, ném `NotImplementedError` |
 | Thực nghiệm, chỉ số, chọn trọng số | Chưa triển khai; không sinh kết quả giả |
@@ -134,6 +134,12 @@ Xem mô tả trách nhiệm và những tệp cần bắt đầu trong tài li�
 | `npm run experiment:tune` | Chưa triển khai; chưa lựa chọn trọng số |
 
 `alpha=0.5`, các giá trị láng giềng và lưới thử trong cấu hình chỉ là đề xuất ban đầu, không phải kết quả tối ưu. Không sử dụng chúng để viết kết luận nghiên cứu.
+
+## Giao diện tài khoản
+
+Trang đăng nhập và đăng ký giữ biểu mẫu bị khóa trong bộ khung hiện tại. Nếu không kiểm tra được trạng thái dịch vụ, biểu mẫu tiếp tục khóa và hiển thị thông báo kết nối. Khi backend triển khai xác thực thật, cần cập nhật cả `/api/auth/me`, capabilities tại `/api/health` và kiểm thử hành vi tương ứng. Giao diện chỉ mở khi `authentication_implemented` là boolean `true`.
+
+Biểu mẫu dùng `api-client.js`, gửi đúng tên trường API, yêu cầu mật khẩu 8–128 ký tự và chỉ chuyển trang sau phản hồi thành công thật. Không tạo tài khoản/phiên giả hoặc lưu tài khoản vào localStorage khi mạng/API lỗi. Các kiểm thử giao diện trong `tests/auth-ui.test.js` dùng dịch vụ giả lập được tách khỏi luồng chạy website; chúng không chứng minh backend đã hoàn thiện.
 
 ## Bắt đầu đóng góp
 

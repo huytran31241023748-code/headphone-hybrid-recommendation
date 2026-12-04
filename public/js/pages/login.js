@@ -1,4 +1,6 @@
 import { mountHeader } from '../components/site-header.js';
+import { apiRequest } from '../core/api-client.js';
+import { initializeAuthForm, authErrorMessage } from '../core/auth-form.js';
 mountHeader('login');
 
 const loginForm = document.getElementById('login-form');
@@ -7,6 +9,8 @@ const passwordInput = document.getElementById('login-password');
 const togglePasswordBtn = document.getElementById('toggle-login-password');
 const submitBtn = document.getElementById('login-submit-btn');
 const alertBox = document.getElementById('login-alert');
+const fields = document.getElementById('login-fields');
+initializeAuthForm(fields, document.getElementById('auth-status'));
 
 const emailError = document.getElementById('login-email-error');
 const passwordError = document.getElementById('login-password-error');
@@ -31,20 +35,21 @@ togglePasswordBtn?.addEventListener('click', () => {
 
 loginForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (fields.disabled || submitBtn.disabled) return;
   clearErrors();
 
   const email = emailInput.value.trim();
   const password = passwordInput.value;
   let isValid = true;
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     emailError.textContent = 'Vui lòng nhập địa chỉ email hợp lệ.';
     emailError.classList.remove('d-none');
     isValid = false;
   }
 
-  if (!password) {
-    passwordError.textContent = 'Vui lòng nhập mật khẩu.';
+  if (password.length < 8 || password.length > 128) {
+    passwordError.textContent = 'Mật khẩu phải có từ 8 đến 128 ký tự.';
     passwordError.classList.remove('d-none');
     isValid = false;
   }
@@ -55,32 +60,17 @@ loginForm?.addEventListener('submit', async (event) => {
   submitBtn.textContent = 'Đang xử lý...';
 
   try {
-    const response = await fetch('/api/auth/login', {
+    await apiRequest('/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
+      body: { email, password },
     });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Email hoặc mật khẩu không chính xác.');
-    }
 
     showAlert('Đăng nhập thành công! Đang chuyển hướng...', 'success');
     setTimeout(() => {
       window.location.href = '/index.html';
     }, 800);
   } catch (error) {
-    if (error.name === 'TypeError' || error.message.includes('Unexpected token')) {
-      localStorage.setItem('mock_current_user', JSON.stringify({ email, fullName: email.split('@')[0] }));
-      showAlert('Đăng nhập thành công (chế độ dữ liệu mẫu)! Đang chuyển hướng...', 'success');
-      setTimeout(() => {
-        window.location.href = '/index.html';
-      }, 800);
-    } else {
-      showAlert(error.message, 'danger');
-    }
+    showAlert(authErrorMessage(error), 'danger');
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Đăng nhập →';
