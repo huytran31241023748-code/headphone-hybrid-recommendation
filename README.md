@@ -2,7 +2,7 @@
 
 Xây dựng và đánh giá hệ thống gợi ý sản phẩm tai nghe cá nhân hóa trên website thương mại điện tử bằng phương pháp Hybrid Recommendation.
 
-Đây là bộ khung để phát triển theo từng chức năng. Danh mục đọc dữ liệu SQLite đã hoạt động; module mã hóa đặc trưng và CBF đã có kiểm thử độc lập. Tài khoản và phiên đăng nhập đã hoạt động. Lưu đánh giá, UBCF, Hybrid và thực nghiệm **chưa được triển khai**. Những phần này không trả dữ liệu thành công giả.
+Đây là bộ khung để phát triển theo từng chức năng. Danh mục đọc dữ liệu SQLite đã hoạt động; module mã hóa đặc trưng và CBF đã có kiểm thử độc lập. Tài khoản và phiên đăng nhập đã hoạt động. Chuẩn hóa, Hybrid và dự phòng đã có module thuần, chưa nối website. Lưu đánh giá, UBCF, bộ điều phối/API gợi ý và thực nghiệm **chưa hoàn tất**. Những phần này không trả dữ liệu thành công giả.
 
 ## Tài liệu cần đọc
 
@@ -69,7 +69,8 @@ Các lệnh chạy website và cơ sở dữ liệu tự đọc `.env` nếu có
 | Lịch sử, lưu đánh giá, gợi ý | Chưa đăng nhập: `401 AUTH_REQUIRED`; đã đăng nhập: `501 NOT_IMPLEMENTED` cho nghiệp vụ còn thiếu |
 | Mã hóa đặc trưng và CBF | Đã triển khai độc lập; trả điểm thô cho toàn bộ ứng viên hợp lệ, chưa nối website |
 | Lọc, xếp hạng và lý do | Đã triển khai độc lập; chưa nối bộ điều phối |
-| UBCF, chuẩn hóa, Hybrid, dự phòng | Chưa triển khai, ném `NotImplementedError` |
+| Chuẩn hóa, Hybrid và dự phòng | Đã triển khai module thuần và ghép với CBF/ranker; chưa nối website, xem [hợp đồng Hybrid](docs/hybrid.md) |
+| UBCF | Chưa triển khai, ném `NotImplementedError` |
 | Thực nghiệm, chỉ số, chọn trọng số | Chưa triển khai; không sinh kết quả giả |
 
 Các trang gồm danh mục (`/`), chi tiết (`/product-detail.html?id=HP001`), đăng ký, đăng nhập, lịch sử và gợi ý. Không có màn hình chọn thuật toán hay chỉnh trọng số cho người dùng.

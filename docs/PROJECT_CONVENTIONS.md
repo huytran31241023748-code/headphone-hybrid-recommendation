@@ -137,11 +137,11 @@ CBF dùng kiểu đeo 3 chiều, kết nối Bluetooth/Wired 2 chiều, ANC 1 ch
 
 UBCF dùng Pearson trên tập sản phẩm chung, số chung tối thiểu m, tối đa k láng giềng tương đồng dương đã đánh giá sản phẩm cần dự đoán. Thiếu láng giềng không sinh điểm giả. Điểm dự đoán không ghi ngược thành rating thực.
 
-Trước Hybrid, chuẩn hóa điểm riêng từng phương pháp trên tập ứng viên của người dùng. Theo phương án hiện tại, các điểm bằng nhau được gán điểm chuẩn hóa 0; giữ null riêng. Kết hợp `alpha*CBF + (1-alpha)*UBCF`; chỉ một phương pháp có điểm thì dùng điểm chuẩn hóa của phương pháp đó. Chỉ khi không có đủ kết quả cá nhân hóa mới áp dụng chính sách dự phòng đã thống nhất; báo rõ trạng thái.
+Trước Hybrid, chuẩn hóa điểm riêng từng phương pháp trên tập ứng viên của người dùng. Theo phương án hiện tại, các điểm bằng nhau được gán điểm chuẩn hóa 0; giữ null riêng. Kết hợp `alpha*CBF + (1-alpha)*UBCF`; chỉ một phương pháp có điểm thì dùng điểm chuẩn hóa của phương pháp đó. Chỉ khi không có kết quả cá nhân hóa mới dùng dự phòng. Có 1–4 kết quả thì trả đúng số đó, không chèn dự phòng cho đủ 5. Quy tắc dự phòng triển khai để nhóm rà soát: trung bình rating giảm dần, số lượt giảm dần, mã tăng dần; chỉ dùng lịch sử được phép và không thêm sản phẩm chưa có rating. Xem [hợp đồng Hybrid](hybrid.md).
 
 CBF/UBCF phải cung cấp điểm cho toàn bộ ứng viên hợp lệ khi phục vụ Hybrid, không cắt mỗi danh sách còn Top-5 trước khi kết hợp. Lọc sản phẩm đã đánh giá và trùng, áp dụng quy tắc hòa ổn định rồi lấy tối đa 5. Không hiển thị điểm ranking thành sao đánh giá, không suy diễn lời giải thích từ hành vi mua hàng chưa thu thập.
 
-Mã hóa đặc trưng và CBF đã triển khai độc lập, xem [hợp đồng CBF](cbf.md) về trạng thái và evidence. Ranker và reason-builder đã triển khai độc lập. UBCF, chuẩn hóa, Hybrid và dự phòng vẫn chưa triển khai. Không có kết quả Pearson/Hybrid hoặc thực nghiệm hoàn chỉnh.
+Mã hóa đặc trưng và CBF đã triển khai độc lập, xem [hợp đồng CBF](cbf.md) về trạng thái và evidence. Ranker và reason-builder đã triển khai độc lập. Chuẩn hóa, Hybrid, dự phòng và hàm ghép thuần đã triển khai độc lập; xem [hợp đồng Hybrid](hybrid.md). UBCF và service/API gợi ý vẫn chưa hoàn tất. Chưa có kết quả thực nghiệm chính thức; không coi kiểm thử module là nghiệm thu website.
 
 ## 8. Vận hành, demo và thực nghiệm
 
