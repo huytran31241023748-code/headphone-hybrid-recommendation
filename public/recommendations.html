@@ -12,7 +12,16 @@
   <a href="#main-content" class="visually-hidden-focusable">Đến nội dung chính</a>
   <header class="site-header" id="site-header"></header>
   <div class="scaffold-note"><div class="page-shell">Bản khung đang phát triển · Đăng nhập, đánh giá và gợi ý chưa hoạt động.</div></div>
-  <main class="page-shell" id="main-content"><div class="recommendations-heading"><p class="eyebrow">DÀNH RIÊNG CHO BẠN</p><h1>Gợi ý theo sở thích</h1><p class="lead-copy">Tối đa năm sản phẩm phù hợp, kèm lý do gợi ý từ hệ thống.</p></div><div id="recommendation-results"></div></main>
+  <main class="page-shell" id="main-content">
+    <div class="recommendations-heading">
+      <p class="eyebrow" id="recommendations-eyebrow">DÀNH RIÊNG CHO BẠN</p>
+      <h1 id="recommendations-title">Gợi ý dành cho bạn</h1>
+      <p class="lead-copy" id="recommendations-subtitle">Dựa trên những sản phẩm bạn đã đánh giá.</p>
+      <span class="fallback-label" id="fallback-label" hidden>Danh sách dự phòng</span>
+      <span class="sample-data-label" id="sample-data-label" hidden>Dữ liệu minh họa</span>
+    </div>
+    <div id="recommendation-results" aria-live="polite"></div>
+  </main>
   <footer class="site-footer"><div class="page-shell">Tai nghe · Website thử nghiệm hệ thống gợi ý cá nhân hóa.</div></footer>
   <script type="module" src="/js/pages/recommendations.js"></script>
 </body>
