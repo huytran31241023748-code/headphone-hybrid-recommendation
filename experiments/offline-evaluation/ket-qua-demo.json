@@ -1,0 +1,470 @@
+{
+  "dataKind": "demo",
+  "k": 5,
+  "alpha": 0.25,
+  "tuningK": [
+    {
+      "split": "Validation",
+      "method": "UBCF",
+      "k_neighbors": 5,
+      "min_common": 3,
+      "alpha": null,
+      "users_excluded": 0,
+      "summary": {
+        "k": 5,
+        "users_evaluated": 2,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1,
+        "users_in_recall": 2,
+        "users_excluded_from_recall": 0,
+        "users_with_results": 2,
+        "users_with_full_k": 1,
+        "users_without_results": 0,
+        "return_rate": 1,
+        "full_k_rate": 0.5,
+        "fallback_users": 0,
+        "fallback_rate": 0,
+        "status_counts": {
+          "OK": 2
+        },
+        "relevant_threshold": 4,
+        "time_ms_per_user_mean": 0.947866,
+        "time_ms_total": 1.895732
+      },
+      "perUser": [
+        {
+          "user_id": "U1",
+          "status": "OK",
+          "fallback_used": false,
+          "returned_count": 5,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        },
+        {
+          "user_id": "U2",
+          "status": "OK",
+          "fallback_used": false,
+          "returned_count": 1,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        }
+      ]
+    },
+    {
+      "split": "Validation",
+      "method": "UBCF",
+      "k_neighbors": 10,
+      "min_common": 3,
+      "alpha": null,
+      "users_excluded": 0,
+      "summary": {
+        "k": 5,
+        "users_evaluated": 2,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1,
+        "users_in_recall": 2,
+        "users_excluded_from_recall": 0,
+        "users_with_results": 2,
+        "users_with_full_k": 1,
+        "users_without_results": 0,
+        "return_rate": 1,
+        "full_k_rate": 0.5,
+        "fallback_users": 0,
+        "fallback_rate": 0,
+        "status_counts": {
+          "OK": 2
+        },
+        "relevant_threshold": 4,
+        "time_ms_per_user_mean": 0.2735125,
+        "time_ms_total": 0.547025
+      },
+      "perUser": [
+        {
+          "user_id": "U1",
+          "status": "OK",
+          "fallback_used": false,
+          "returned_count": 5,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        },
+        {
+          "user_id": "U2",
+          "status": "OK",
+          "fallback_used": false,
+          "returned_count": 1,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        }
+      ]
+    },
+    {
+      "split": "Validation",
+      "method": "UBCF",
+      "k_neighbors": 20,
+      "min_common": 3,
+      "alpha": null,
+      "users_excluded": 0,
+      "summary": {
+        "k": 5,
+        "users_evaluated": 2,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1,
+        "users_in_recall": 2,
+        "users_excluded_from_recall": 0,
+        "users_with_results": 2,
+        "users_with_full_k": 1,
+        "users_without_results": 0,
+        "return_rate": 1,
+        "full_k_rate": 0.5,
+        "fallback_users": 0,
+        "fallback_rate": 0,
+        "status_counts": {
+          "OK": 2
+        },
+        "relevant_threshold": 4,
+        "time_ms_per_user_mean": 0.237714,
+        "time_ms_total": 0.475428
+      },
+      "perUser": [
+        {
+          "user_id": "U1",
+          "status": "OK",
+          "fallback_used": false,
+          "returned_count": 5,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        },
+        {
+          "user_id": "U2",
+          "status": "OK",
+          "fallback_used": false,
+          "returned_count": 1,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        }
+      ]
+    }
+  ],
+  "tuningAlpha": [
+    {
+      "split": "Validation",
+      "method": "Weighted Hybrid",
+      "k_neighbors": 5,
+      "min_common": 3,
+      "alpha": 0.25,
+      "users_excluded": 0,
+      "summary": {
+        "k": 5,
+        "users_evaluated": 2,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1,
+        "users_in_recall": 2,
+        "users_excluded_from_recall": 0,
+        "users_with_results": 2,
+        "users_with_full_k": 1,
+        "users_without_results": 0,
+        "return_rate": 1,
+        "full_k_rate": 0.5,
+        "fallback_users": 0,
+        "fallback_rate": 0,
+        "status_counts": {
+          "personalized": 2
+        },
+        "relevant_threshold": 4,
+        "time_ms_per_user_mean": 1.553492,
+        "time_ms_total": 3.106984
+      },
+      "perUser": [
+        {
+          "user_id": "U1",
+          "status": "personalized",
+          "fallback_used": false,
+          "returned_count": 5,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        },
+        {
+          "user_id": "U2",
+          "status": "personalized",
+          "fallback_used": false,
+          "returned_count": 1,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        }
+      ]
+    },
+    {
+      "split": "Validation",
+      "method": "Weighted Hybrid",
+      "k_neighbors": 5,
+      "min_common": 3,
+      "alpha": 0.5,
+      "users_excluded": 0,
+      "summary": {
+        "k": 5,
+        "users_evaluated": 2,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1,
+        "users_in_recall": 2,
+        "users_excluded_from_recall": 0,
+        "users_with_results": 2,
+        "users_with_full_k": 1,
+        "users_without_results": 0,
+        "return_rate": 1,
+        "full_k_rate": 0.5,
+        "fallback_users": 0,
+        "fallback_rate": 0,
+        "status_counts": {
+          "personalized": 2
+        },
+        "relevant_threshold": 4,
+        "time_ms_per_user_mean": 0.778593,
+        "time_ms_total": 1.557186
+      },
+      "perUser": [
+        {
+          "user_id": "U1",
+          "status": "personalized",
+          "fallback_used": false,
+          "returned_count": 5,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        },
+        {
+          "user_id": "U2",
+          "status": "personalized",
+          "fallback_used": false,
+          "returned_count": 1,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        }
+      ]
+    },
+    {
+      "split": "Validation",
+      "method": "Weighted Hybrid",
+      "k_neighbors": 5,
+      "min_common": 3,
+      "alpha": 0.75,
+      "users_excluded": 0,
+      "summary": {
+        "k": 5,
+        "users_evaluated": 2,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1,
+        "users_in_recall": 2,
+        "users_excluded_from_recall": 0,
+        "users_with_results": 2,
+        "users_with_full_k": 1,
+        "users_without_results": 0,
+        "return_rate": 1,
+        "full_k_rate": 0.5,
+        "fallback_users": 0,
+        "fallback_rate": 0,
+        "status_counts": {
+          "personalized": 2
+        },
+        "relevant_threshold": 4,
+        "time_ms_per_user_mean": 0.10614749999999999,
+        "time_ms_total": 0.21229499999999998
+      },
+      "perUser": [
+        {
+          "user_id": "U1",
+          "status": "personalized",
+          "fallback_used": false,
+          "returned_count": 5,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        },
+        {
+          "user_id": "U2",
+          "status": "personalized",
+          "fallback_used": false,
+          "returned_count": 1,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "split": "Test",
+      "method": "CBF",
+      "k_neighbors": null,
+      "min_common": null,
+      "alpha": null,
+      "users_excluded": 0,
+      "summary": {
+        "k": 5,
+        "users_evaluated": 2,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1,
+        "users_in_recall": 2,
+        "users_excluded_from_recall": 0,
+        "users_with_results": 2,
+        "users_with_full_k": 1,
+        "users_without_results": 0,
+        "return_rate": 1,
+        "full_k_rate": 0.5,
+        "fallback_users": 0,
+        "fallback_rate": 0,
+        "status_counts": {
+          "ok": 2
+        },
+        "relevant_threshold": 4,
+        "time_ms_per_user_mean": 0.0340055,
+        "time_ms_total": 0.068011
+      },
+      "perUser": [
+        {
+          "user_id": "U1",
+          "status": "ok",
+          "fallback_used": false,
+          "returned_count": 5,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        },
+        {
+          "user_id": "U3",
+          "status": "ok",
+          "fallback_used": false,
+          "returned_count": 1,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        }
+      ]
+    },
+    {
+      "split": "Test",
+      "method": "UBCF",
+      "k_neighbors": 5,
+      "min_common": 3,
+      "alpha": null,
+      "users_excluded": 0,
+      "summary": {
+        "k": 5,
+        "users_evaluated": 2,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1,
+        "users_in_recall": 2,
+        "users_excluded_from_recall": 0,
+        "users_with_results": 2,
+        "users_with_full_k": 1,
+        "users_without_results": 0,
+        "return_rate": 1,
+        "full_k_rate": 0.5,
+        "fallback_users": 0,
+        "fallback_rate": 0,
+        "status_counts": {
+          "OK": 2
+        },
+        "relevant_threshold": 4,
+        "time_ms_per_user_mean": 0.0505955,
+        "time_ms_total": 0.101191
+      },
+      "perUser": [
+        {
+          "user_id": "U1",
+          "status": "OK",
+          "fallback_used": false,
+          "returned_count": 5,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        },
+        {
+          "user_id": "U3",
+          "status": "OK",
+          "fallback_used": false,
+          "returned_count": 1,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        }
+      ]
+    },
+    {
+      "split": "Test",
+      "method": "Weighted Hybrid",
+      "k_neighbors": 5,
+      "min_common": 3,
+      "alpha": 0.25,
+      "users_excluded": 0,
+      "summary": {
+        "k": 5,
+        "users_evaluated": 2,
+        "precision_at_k": 0.2,
+        "recall_at_k": 1,
+        "users_in_recall": 2,
+        "users_excluded_from_recall": 0,
+        "users_with_results": 2,
+        "users_with_full_k": 1,
+        "users_without_results": 0,
+        "return_rate": 1,
+        "full_k_rate": 0.5,
+        "fallback_users": 0,
+        "fallback_rate": 0,
+        "status_counts": {
+          "personalized": 2
+        },
+        "relevant_threshold": 4,
+        "time_ms_per_user_mean": 0.3908165,
+        "time_ms_total": 0.781633
+      },
+      "perUser": [
+        {
+          "user_id": "U1",
+          "status": "personalized",
+          "fallback_used": false,
+          "returned_count": 5,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        },
+        {
+          "user_id": "U3",
+          "status": "personalized",
+          "fallback_used": false,
+          "returned_count": 1,
+          "relevant_count": 1,
+          "hits": 1,
+          "precision": 0.2,
+          "recall": 1
+        }
+      ]
+    }
+  ]
+}

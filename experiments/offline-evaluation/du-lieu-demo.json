@@ -1,0 +1,177 @@
+{
+  "dataKind": "demo",
+  "products": [
+    {
+      "product_id": "P1",
+      "wear_type": "Over-ear",
+      "connection": "Bluetooth",
+      "anc": 1,
+      "price_vnd": 100000
+    },
+    {
+      "product_id": "P2",
+      "wear_type": "In-ear",
+      "connection": "Wired",
+      "anc": 0,
+      "price_vnd": 200000
+    },
+    {
+      "product_id": "P3",
+      "wear_type": "Over-ear",
+      "connection": "Bluetooth",
+      "anc": 1,
+      "price_vnd": 300000
+    },
+    {
+      "product_id": "P4",
+      "wear_type": "In-ear",
+      "connection": "Wired",
+      "anc": 0,
+      "price_vnd": 400000
+    },
+    {
+      "product_id": "P5",
+      "wear_type": "Over-ear",
+      "connection": "Bluetooth",
+      "anc": 1,
+      "price_vnd": 500000
+    },
+    {
+      "product_id": "P6",
+      "wear_type": "In-ear",
+      "connection": "Wired",
+      "anc": 0,
+      "price_vnd": 600000
+    },
+    {
+      "product_id": "P7",
+      "wear_type": "Over-ear",
+      "connection": "Bluetooth",
+      "anc": 1,
+      "price_vnd": 700000
+    },
+    {
+      "product_id": "P8",
+      "wear_type": "In-ear",
+      "connection": "Wired",
+      "anc": 0,
+      "price_vnd": 800000
+    }
+  ],
+  "train": [
+    {
+      "user_id": "U1",
+      "product_id": "P1",
+      "rating": 5
+    },
+    {
+      "user_id": "U1",
+      "product_id": "P2",
+      "rating": 1
+    },
+    {
+      "user_id": "U1",
+      "product_id": "P3",
+      "rating": 4
+    },
+    {
+      "user_id": "U2",
+      "product_id": "P1",
+      "rating": 4
+    },
+    {
+      "user_id": "U2",
+      "product_id": "P2",
+      "rating": 1
+    },
+    {
+      "user_id": "U2",
+      "product_id": "P3",
+      "rating": 5
+    },
+    {
+      "user_id": "U2",
+      "product_id": "P4",
+      "rating": 4
+    },
+    {
+      "user_id": "U2",
+      "product_id": "P5",
+      "rating": 5
+    },
+    {
+      "user_id": "U2",
+      "product_id": "P7",
+      "rating": 3
+    },
+    {
+      "user_id": "U2",
+      "product_id": "P8",
+      "rating": 2
+    },
+    {
+      "user_id": "U3",
+      "product_id": "P1",
+      "rating": 5
+    },
+    {
+      "user_id": "U3",
+      "product_id": "P2",
+      "rating": 2
+    },
+    {
+      "user_id": "U3",
+      "product_id": "P3",
+      "rating": 4
+    },
+    {
+      "user_id": "U3",
+      "product_id": "P4",
+      "rating": 5
+    },
+    {
+      "user_id": "U3",
+      "product_id": "P5",
+      "rating": 4
+    },
+    {
+      "user_id": "U3",
+      "product_id": "P6",
+      "rating": 2
+    },
+    {
+      "user_id": "U3",
+      "product_id": "P8",
+      "rating": 4
+    }
+  ],
+  "validation": [
+    {
+      "user_id": "U1",
+      "product_id": "P4",
+      "rating": 5
+    },
+    {
+      "user_id": "U2",
+      "product_id": "P6",
+      "rating": 4
+    }
+  ],
+  "test": [
+    {
+      "user_id": "U1",
+      "product_id": "P5",
+      "rating": 4
+    },
+    {
+      "user_id": "U1",
+      "product_id": "P6",
+      "rating": 2
+    },
+    {
+      "user_id": "U3",
+      "product_id": "P7",
+      "rating": 5
+    }
+  ]
+}
