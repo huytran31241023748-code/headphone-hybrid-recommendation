@@ -2,6 +2,7 @@ import { mountHeader } from '../components/site-header.js';
 import { showStatus } from '../components/status-panel.js';
 import { productCard } from '../components/product-card.js';
 import { fetchProducts } from '../core/products-api.js';
+import { getDemoRatingSummary } from '../core/demo-ratings.js';
 
 mountHeader('catalog');
 
@@ -99,7 +100,10 @@ function renderPage() {
   for (const product of pageItems) {
     const col = document.createElement('div');
     col.className = 'col-sm-6 col-xl-4';
-    col.append(productCard(product, { demo }));
+    const ratingSummary = demo
+      ? getDemoRatingSummary(product.product_id)
+      : { rating_count: product.rating_count, average_rating: product.average_rating };
+    col.append(productCard(product, { demo, ratingSummary }));
     grid.append(col);
   }
   container.replaceChildren(grid);

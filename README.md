@@ -66,7 +66,8 @@ Các lệnh chạy website và cơ sở dữ liệu tự đọc `.env` nếu có
 | Danh mục, tìm kiếm, lọc, sắp xếp, phân trang và chi tiết | Mặc định đọc SQLite, giữ trạng thái rỗng/lỗi; dữ liệu mẫu chỉ dùng trong chế độ minh họa |
 | Ảnh | Có ảnh thay thế tự tạo; không gán ảnh thật cho model mô phỏng |
 | Đăng ký, đăng nhập, đăng xuất | Hoạt động với SQLite, mật khẩu scrypt và phiên phía máy chủ; giao diện mở theo capability thật |
-| Lịch sử, lưu đánh giá, gợi ý | Chưa đăng nhập: `401 AUTH_REQUIRED`; đã đăng nhập: `501 NOT_IMPLEMENTED` cho nghiệp vụ còn thiếu |
+| Lịch sử, lưu đánh giá | Hoạt động bằng phiên đăng nhập; cập nhật một cặp user–product bằng khóa hiển thị hiện hành |
+| Gợi ý | Chưa đăng nhập: `401 AUTH_REQUIRED`; đã đăng nhập: `501 NOT_IMPLEMENTED` cho điều phối còn thiếu |
 | Mã hóa đặc trưng và CBF | Đã triển khai độc lập; trả điểm thô cho toàn bộ ứng viên hợp lệ, chưa nối website |
 | Lọc, xếp hạng và lý do | Đã triển khai độc lập; chưa nối bộ điều phối |
 | Chuẩn hóa, Hybrid và dự phòng | Đã triển khai module thuần và ghép với CBF/ranker; chưa nối website, xem [hợp đồng Hybrid](docs/hybrid.md) |
@@ -94,6 +95,20 @@ npm run db:import -- --kind ratings --file data/processed/ratings.csv
 Thứ tự: sản phẩm và người dùng trước, đánh giá sau. Không nhập Train/Validation/Test hoặc mã kịch bản `DEMO_*` vào dữ liệu vận hành theo cách làm thay đổi thực nghiệm.
 
 Importer không cập nhật đè bản ghi đã có. Một dòng trùng khóa, thiếu trường, sai kiểu hoặc sai tham chiếu làm toàn bộ lô được hoàn tác. Không sửa ID để né lỗi trùng; thống nhất cách cập nhật dữ liệu trước khi nhập lại.
+
+### Nhập tài khoản và đánh giá từ hai CSV cục bộ
+
+Importer riêng nhận `users_dataset_simulated.csv` với đúng tiêu đề `user_id,user_name,email,password` và `rating_dataset.csv` với đúng tiêu đề `user_id,product_id,rating,timestamp`. Hai tệp này không kèm danh mục sản phẩm. Nếu ratings tham chiếu các mã HP trong danh mục minh họa, có thể yêu cầu rõ importer dùng 150 bản ghi `MOCK_HEADPHONES` đang có trong `public/js/core/mock-data.js`:
+
+```powershell
+npm run db:import:local -- --users-file "C:\Users\laptop\Downloads\users_dataset_simulated.csv" --ratings-file "C:\Users\laptop\Downloads\rating_dataset.csv" --include-demo-products --dry-run
+```
+
+`--include-demo-products` chỉ dùng đúng catalog minh họa hiện có; không biến dữ liệu này thành dữ liệu sản phẩm thật, không sửa catalog hoặc CSV nguồn, và gắn `data_origin=simulated` cho mọi sản phẩm nhập. Không bật tùy chọn này nếu không chủ định nhập catalog mô phỏng đó.
+
+Kết quả chỉ chứa số lượng tổng hợp và số lỗi theo nhóm; không in email, mật khẩu, dòng CSV hoặc giá trị trường. Dry-run mở SQLite ở chế độ chỉ đọc, không tạo DB, gọi `db:init` hay áp dụng migration. Nó yêu cầu schema tài khoản/dữ liệu đã có sẵn; nếu không, cần dừng và xử lý schema riêng. Chỉ sau khi người dùng cho phép riêng mới chạy lại với cả `--write` và `--include-demo-products`; importer kiểm tra lại và ghi Products, Users, Accounts, ánh xạ cùng Ratings trong một transaction hoặc rollback toàn bộ. Không chạy chế độ ghi trước khi được xác nhận.
+
+Mã `user_id` từ CSV được giữ nguyên và được dùng làm cả `Users.user_id` lẫn đích ánh xạ tài khoản; đây là ngoại lệ dành riêng cho importer cục bộ, không đổi luồng đăng ký website. Email phải duy nhất, mật khẩu tuân theo giới hạn đăng ký hiện hành và được băm bằng scrypt. Rating phải là số nguyên 1–5, timestamp hợp lệ, sản phẩm phải tồn tại trong SQLite hoặc catalog mô phỏng được chọn; không được trùng người dùng–sản phẩm hoặc xung đột với bản ghi SQLite. Sản phẩm có mã đã tồn tại gây lỗi, không ghi đè. Không sửa tệp CSV nguồn.
 
 Ảnh sản phẩm đặt trong `public/assets/images/products/`; ví dụ đường dẫn lưu trong dữ liệu là `/assets/images/products/HP001_01.jpg`. Thiếu ảnh thì giữ trống; giao diện dùng ảnh thay thế. `source_url` chỉ là nguồn thông tin thực sự đã kiểm tra, không điền URL giả.
 
@@ -135,6 +150,7 @@ Xem mô tả trách nhiệm và những tệp cần bắt đầu trong tài li�
 | `npm start` | Chạy máy chủ thông thường |
 | `npm run db:init` | Tạo thư mục runtime, áp dụng migration còn thiếu |
 | `npm run db:import -- --kind ... --file ...` | Nhập CSV/JSON, không ghi đè bản ghi |
+| `npm run db:import:local -- ... --include-demo-products --dry-run` | Kiểm tra CSV tài khoản/đánh giá cùng catalog mô phỏng đã chọn ở chế độ chỉ đọc |
 | `npm run check` | Kiểm tra cú pháp JS và liên kết tài liệu nội bộ |
 | `npm test` | Kiểm tra API, ràng buộc dữ liệu và phần chưa triển khai |
 | `npm run db:demo` | Chưa triển khai; thoát với mã lỗi 1 và thông báo rõ |
@@ -147,7 +163,7 @@ Xem mô tả trách nhiệm và những tệp cần bắt đầu trong tài li�
 
 Xem [hợp đồng tài khoản](docs/authentication.md). Chạy Express, mở `/register.html`, tạo tài khoản rồi đăng nhập tại `/login.html`. Đăng ký tạo tài khoản nhưng không tự đăng nhập. Sau khi đăng nhập, thanh điều hướng hiển thị tên và nút Đăng xuất; tải lại trang vẫn nhận đúng phiên.
 
-Mỗi tài khoản có mã `ACC_<UUID>` và hồ sơ mới `WEB_<UUID>` với `data_origin=website`. Không tự gán tài khoản vào `U001…` của dữ liệu nghiên cứu, không thêm đánh giá giả. Tài khoản mới có lịch sử rỗng. Cường cần dùng `req.session.accountId`, tra ánh xạ để viết nghiệp vụ đánh giá/lịch sử; không lấy danh tính từ body/query.
+Mỗi lần đăng ký website có mã `ACC_<UUID>` và hồ sơ mới `WEB_<UUID>` với `data_origin=website`. Không tự gán tài khoản đăng ký vào `U001…` của dữ liệu nghiên cứu, không thêm đánh giá giả; tài khoản website mới có lịch sử rỗng. Ngoại lệ duy nhất là importer cục bộ được mô tả ở trên: nó tạo tài khoản dựa trên CSV và ánh xạ tới `Users.user_id` cùng ID nguồn để nhập bộ users/ratings đã được chỉ định. Cường cần dùng `req.session.accountId`, tra ánh xạ để viết nghiệp vụ đánh giá/lịch sử; không lấy danh tính từ body/query.
 
 Migration `003-account-sessions.sql` được áp dụng tự động khi khởi động hoặc `npm run db:init`; không xóa dữ liệu cũ. Phiên nằm trong SQLite của từng máy, chỉ lưu bản băm token; cookie HttpOnly/SameSite=Lax, Secure ở production. Không cần SESSION_SECRET: mã phiên được tạo ngẫu nhiên và kiểm tra với kho phiên phía máy chủ. Đăng nhập lại thay phiên hiện tại; đăng xuất thu hồi phiên đó. Một tài khoản có thể đăng nhập trên trình duyệt khác bằng phiên riêng.
 
@@ -161,7 +177,7 @@ Nếu chạy sau reverse proxy HTTPS, đặt NODE_ENV=production và APP_ORIGIN 
 
 ## Xem thử giao diện danh mục
 
-Sau khi chạy Express, mở `http://127.0.0.1:3000/?demo=1` để kiểm tra giao diện bằng 150 bản ghi minh họa. Chế độ này được ghi rõ trên giao diện, không nhập dữ liệu vào SQLite và không lưu đánh giá. Liên kết từ thẻ sản phẩm giữ tham số `demo=1` khi mở trang chi tiết. Không coi giá và dữ liệu minh họa là dữ liệu thương mại đã xác minh.
+Sau khi chạy Express, mở `http://127.0.0.1:3000/?demo=1` để kiểm tra giao diện bằng 150 bản ghi minh họa. Chế độ này được ghi rõ trên giao diện và không nhập dữ liệu vào SQLite. Tài khoản đã đăng nhập có thể thử chọn/cập nhật sao; lựa chọn demo chỉ lưu trong `sessionStorage` của tab hiện tại, không được tính là dữ liệu thật. Mở “Lịch sử đánh giá” từ điều hướng trong cùng tab demo để xem các rating của tài khoản tại `/history.html?demo=1`. Khách chỉ thấy lời mời đăng nhập. Liên kết từ thẻ sản phẩm giữ tham số `demo=1` khi mở trang chi tiết. Không coi giá và dữ liệu minh họa là dữ liệu thương mại đã xác minh.
 
 Đường dẫn mặc định `/` và trang chi tiết không có `demo=1` chỉ đọc API thật; API rỗng, lỗi mạng hoặc 404 không tự chuyển sang mẫu. CSS thẻ sản phẩm nằm trong `components.css` để trang gợi ý có thể dùng chung.
 
@@ -171,7 +187,7 @@ Sau khi chạy Express, mở `http://127.0.0.1:3000/?demo=1` để kiểm tra gi
 - Không tìm thấy Express/Bootstrap: chạy `npm ci` tại gốc repository.
 - Danh mục rỗng: kiểm tra đã nhập Products vào đúng `DB_PATH` chưa; khởi tạo không tự thêm dữ liệu.
 - Lỗi nhập CSV: đối chiếu tên cột, ID, giá trị trống và thứ tự nhập; cả lô được hoàn tác nên không có phần nhập dở.
-- API trả `401/501`: chưa đăng nhập trả 401; đăng nhập rồi nhưng nghiệp vụ đánh giá/gợi ý chưa triển khai trả 501.
+- API trả `401/501`: chưa đăng nhập trả 401; nghiệp vụ gợi ý điều phối vẫn trả 501; đánh giá hoạt động với session thật.
 - API tài khoản trả `429`: đợi theo Retry-After; không bấm gửi lặp liên tục.
 - Mất phiên khi đổi 127.0.0.1 sang localhost là bình thường vì cookie thuộc host khác nhau.
 - Tài khoản không có trong Users U001… là đúng: hồ sơ website có tiền tố WEB_.

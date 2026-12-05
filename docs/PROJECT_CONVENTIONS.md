@@ -49,7 +49,7 @@ Giữ chính xác chữ hoa/thường trong đường dẫn để chạy đượ
 - Hiển thị đang tải, rỗng, lỗi, thiếu lịch sử và dự phòng đúng trạng thái thực tế.
 - Dữ liệu từ API đưa vào DOM bằng `textContent` hoặc thuộc tính an toàn; không ghép nội dung người dùng vào `innerHTML`.
 - Ảnh thiếu/lỗi dùng placeholder tự tạo. Sản phẩm mô phỏng phải được nhận diện, không hiển thị như sản phẩm thương mại đã xác minh.
-- Biểu mẫu tài khoản mở khi /api/auth/me xác nhận authentication_implemented=true; đánh giá vẫn khóa đến khi có nghiệp vụ thật. Không lưu mật khẩu vào localStorage hoặc tạo đăng nhập giả.
+- Biểu mẫu tài khoản và đánh giá chỉ mở theo phiên thật từ `/api/auth/me`; không lưu mật khẩu vào localStorage hoặc tạo đăng nhập giả.
 
 ## 5. Dữ liệu và định danh
 
@@ -75,12 +75,15 @@ Giữ các trường sau khi nhập CSV/JSON:
 
 Trong bản khung, `name`, `brand`, giá, kiểu đeo, kết nối, ANC, microphone, màu, mô tả và nguồn gốc là bắt buộc. Nếu cần đổi chính sách giá trị thiếu, điều chỉnh có kiểm soát cả validator/import/schema/giao diện.
 
+Catalog `MOCK_HEADPHONES` trong `public/js/core/mock-data.js` chỉ là dữ liệu mô phỏng. Importer tài khoản/ratings chỉ dùng catalog này khi được chọn rõ bằng `--include-demo-products`; khi ghi vào Products phải giữ `data_origin=simulated`, không ghi đè mã đã có và không sửa nguồn.
+
 ### Users và Ratings
 
 - Users: `user_id`, `data_origin`. `U001…` là hồ sơ trong bộ nghiên cứu; không phải email hay tài khoản đăng nhập.
-- Ratings: `user_id`, `product_id`, `rating`, `timestamp`. Mã phải tồn tại ở Users/Products.
+- Ratings: `user_id`, `product_id`, `rating`, `timestamp`, `updated_at`. Mã phải tồn tại ở Users/Products; `updated_at` để trống cho rating mới và được đặt khi cập nhật.
 - Điểm thực là số nguyên 1–5. Ô chưa đánh giá để trống; không biến thành 0 sao.
-- Mỗi cặp user–product có một đánh giá hiện hành. Chức năng cập nhật sẽ sửa rating và timestamp, không tạo nhiều dòng cùng cặp. Lịch sử là danh sách sản phẩm đã đánh giá, chưa bao gồm nhật ký mọi lần sửa điểm.
+- Mỗi cặp user–product có một đánh giá hiện hành. Chức năng cập nhật sửa rating/timestamp và ghi `updated_at`, không tạo nhiều dòng cùng cặp. Lịch sử là danh sách sản phẩm đã đánh giá, chưa bao gồm nhật ký mọi lần sửa điểm.
+- Khi người dùng xóa đánh giá của chính họ, bản ghi Ratings bị xóa và hành động được lưu độc lập trong `Rating_Deletion_Audit` cùng tài khoản, hồ sơ, sản phẩm, số sao và thời điểm xóa.
 - Timestamp đầu vào nhận chuỗi `YYYY-MM-DD HH:mm:ss` hoặc ISO 8601; importer giữ nguyên chuỗi, chưa suy diễn múi giờ nguồn. Khi triển khai ghi từ website cần chốt UTC ISO 8601; không gán múi giờ giả cho dữ liệu cũ.
 - Không cấp mã bằng số dòng. ID mới không được đổi hoặc tái sử dụng sau khi xóa.
 - `DEMO_NEW`, `DEMO_1R`, `DEMO_3R` là mã kịch bản, không nhập làm user nghiên cứu.
@@ -89,7 +92,7 @@ Trong bản khung, `name`, `brand`, giá, kiểu đeo, kết nối, ANC, microph
 
 Migration dự kiến gồm Accounts (`account_id`, `email`, `password_hash`, `full_name`, `created_at`) và User_Account_Mapping (`account_id`, `user_id`). Một account liên kết tối đa một profile; một profile không liên kết nhiều account.
 
-`account_id` dùng `ACC_<UUID>`, độc lập `Uxxx`. Mỗi lần đăng ký tạo hồ sơ `WEB_<UUID>` mới, `data_origin=website`, cùng account và mapping trong một transaction. Không lấy user_id/account_id do browser gửi để chọn hoặc ghép hồ sơ. Không gán tài khoản đăng ký thật vào user mô phỏng có lịch sử sẵn; chưa có công cụ gán tài khoản demo vào profile nghiên cứu. Tập Train/Validation/Test được giữ ngoài dữ liệu vận hành và không tự thay đổi khi có tài khoản mới.
+`account_id` dùng `ACC_<UUID>`, độc lập `Uxxx`. Mỗi lần đăng ký website tạo hồ sơ `WEB_<UUID>` mới, `data_origin=website`, cùng account và mapping trong một transaction. Không lấy user_id/account_id do browser gửi để chọn hoặc ghép hồ sơ. Tài khoản đăng ký website không được gán vào user mô phỏng có lịch sử sẵn. **Ngoại lệ có giới hạn:** importer CSV cục bộ được chỉ định có thể tạo Account từ CSV và ánh xạ tới `Users.user_id` hiện hành có cùng mã nguồn (ví dụ `U001`); mã không được đổi, dòng đã tồn tại không được ghi đè, và toàn bộ users/accounts/mappings/ratings phải ghi trong một transaction. Đây không phải chức năng gán hồ sơ thủ công hay thay đổi luồng đăng ký website. Tập Train/Validation/Test được giữ ngoài dữ liệu vận hành và không tự thay đổi khi có tài khoản mới.
 
 Session đã triển khai. API lấy `accountId` từ session đã xác minh, tra ánh xạ để xử lý rating/history/recommendation. Không tin `user_id` hoặc `account_id` do browser gửi để chọn danh tính. Chỉ lưu mật khẩu băm; phản hồi không chứa mật khẩu hoặc mã băm.
 
@@ -100,17 +103,19 @@ Phản hồi thành công: `{ "success": true, "data": ... }`, có thể có `me
 | Phương thức và đường dẫn | Hợp đồng | Trạng thái khung |
 | --- | --- | --- |
 | `GET /api/health` | Tình trạng máy chủ/SQLite và capabilities | Hoạt động |
-| `GET /api/products?q=...` | `data` là mảng Products; `meta.total`; q tối đa 100 ký tự | Hoạt động, chưa có dữ liệu mặc định |
+| `GET /api/products?q=...` | `data` là mảng Products kèm `rating_count` và `average_rating` tổng hợp từ Ratings (0 và `null` nếu chưa có đánh giá); `meta.total`; q tối đa 100 ký tự | Hoạt động, chưa có dữ liệu mặc định |
 | `GET /api/products/:productId` | Một Products; 400 mã sai, 404 không tồn tại | Hoạt động |
-| `GET /api/auth/me` | `{authenticated,user,authentication_implemented}` | Trả trạng thái phiên thật; capability true |
+| `GET /api/auth/me` | `{authenticated,user,authentication_implemented}`; user công khai có `account_id`, `user_id`, `email`, `full_name`, `created_at` | Trả trạng thái phiên thật; capability true |
 | `POST /api/auth/register` | `{full_name,email,password,confirm_password}` | Hoạt động: đăng ký 201, đăng nhập 200; dữ liệu sai 400 |
 | `POST /api/auth/login` | `{email,password}` | Hoạt động: đăng ký 201, đăng nhập 200; dữ liệu sai 400 |
 | `POST /api/auth/logout` | Session hiện tại | Thu hồi phiên, xóa cookie; 200 kể cả khi chưa đăng nhập |
-| `GET /api/ratings/me` | Lịch sử của session hiện tại | 401 nếu chưa đăng nhập; 501 nếu đã đăng nhập, nghiệp vụ chưa có |
-| `PUT /api/ratings/:productId` | Body chỉ `{rating}` | 401 nếu chưa đăng nhập; 501 cho yêu cầu hợp lệ đã đăng nhập, nghiệp vụ chưa có |
+| `GET /api/ratings/me` | Lịch sử rating của session hiện tại: mã/tên/thương hiệu/ảnh sản phẩm, rating, timestamp, updated_at | 401 nếu chưa đăng nhập; trang `/history.html` đọc dữ liệu thật |
+| `PUT /api/ratings/:productId` | Body chỉ `{rating}` | 401 nếu chưa đăng nhập; hoạt động nếu đã đăng nhập |
+| `DELETE /api/ratings/:productId` | Xóa đánh giá của hồ sơ đang ánh xạ với session và ghi audit trong cùng transaction | 401 nếu chưa đăng nhập; 404 nếu đánh giá đó không tồn tại |
+| `GET /api/ratings/:productId` | Tóm tắt, phân phối sao, danh sách `{user_id,full_name,rating,timestamp,updated_at,is_current_user}` và `current_rating` của phiên nếu đã đăng nhập | Hoạt động |
 | `GET /api/recommendations` | Gợi ý của session hiện tại | 401 nếu chưa đăng nhập; 501 nếu đã đăng nhập, điều phối chưa có |
 
-Không thêm `user_id` hoặc tham số thuật toán vào yêu cầu giao diện. Khi hoàn thiện auth, payload `user` nên chỉ chứa định danh và thông tin hiển thị cần thiết. Khi hoàn thiện lịch sử, danh sách trả mã sản phẩm, thông tin hiển thị, rating, timestamp; thống nhất bổ sung contract cùng PR.
+Không thêm `user_id` hoặc tham số thuật toán vào yêu cầu giao diện. Payload `user` chỉ chứa định danh và thông tin hiển thị cần thiết, không chứa mật khẩu. Lịch sử trả mã sản phẩm, thông tin hiển thị, rating và timestamp từ dữ liệu SQLite thật.
 
 Đầu ra gợi ý dự kiến: `data: {status,items}`, mỗi item gồm trường sản phẩm cần hiển thị, `reason`, `rank`. `status` dùng `personalized`, `fallback` hoặc `insufficient_history`; lỗi mạng/server dùng HTTP error, không giả thành thiếu lịch sử. Danh sách trả tối đa 5 sản phẩm, không thêm trùng để đủ số lượng.
 

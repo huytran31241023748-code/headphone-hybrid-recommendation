@@ -3,8 +3,11 @@ import { apiRequest } from '../core/api-client.js';
 
 export async function mountHeader(active) {
   const root = document.querySelector('#site-header');
+  const demo = new URLSearchParams(location.search).get('demo') === '1';
+  const catalogHref = demo ? '/?demo=1' : '/';
+  const historyHref = demo ? '/history.html?demo=1' : '/history.html';
   root.dataset.activePage = active;
-  root.innerHTML = `<div class="page-shell header-inner"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">♫</span>Tai nghe</a><nav class="site-nav" aria-label="Điều hướng chính"></nav></div>`;
+  root.innerHTML = `<div class="page-shell header-inner"><a class="brand" href="${catalogHref}"><span class="brand-mark" aria-hidden="true">♫</span>Tai nghe</a><nav class="site-nav" aria-label="Điều hướng chính"></nav></div>`;
   const nav = root.querySelector('nav');
   function appendLinks(links) {
     for (const [key, href, label] of links) {
@@ -15,7 +18,7 @@ export async function mountHeader(active) {
       nav.append(link);
     }
   }
-  appendLinks([['catalog', '/', 'Danh mục'], ['history', '/history.html', 'Lịch sử đánh giá'], ['recommendations', '/recommendations.html', 'Gợi ý dành cho bạn']]);
+  appendLinks([['catalog', catalogHref, 'Danh mục'], ['history', historyHref, 'Lịch sử đánh giá'], ['recommendations', '/recommendations.html', 'Gợi ý dành cho bạn']]);
   const guestLinks = () => appendLinks([['login', '/login.html', 'Đăng nhập'], ['register', '/register.html', 'Đăng ký']]);
   try {
     const state = await getAuthState();

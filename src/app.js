@@ -29,7 +29,7 @@ export function createApp({ db, config = readConfig() } = {}) {
     app.locals.db.prepare('SELECT 1').get();
     res.json({ success: true, data: {
       status: 'ok', database: 'ok', stage: 'development',
-      features: { product_read: true, authentication: true, ratings: false, recommendations: false, experiments: false },
+      features: { product_read: true, authentication: true, ratings: true, recommendations: false, experiments: false },
     } });
   });
   app.use('/api/auth', createAuthRouter());

@@ -1,6 +1,6 @@
 import { formatPrice, productImage } from '../core/formatters.js';
 
-export function productCard(product, { reason, demo = false } = {}) {
+export function productCard(product, { reason, demo = false, ratingSummary } = {}) {
   const card = document.createElement('article');
   card.className = 'product-card h-100 d-flex flex-column';
 
@@ -20,6 +20,25 @@ export function productCard(product, { reason, demo = false } = {}) {
   }, { once: true });
 
   thumb.append(badge, img);
+  const ratingCount = Number(ratingSummary?.rating_count);
+  const averageRating = Number(ratingSummary?.average_rating);
+  const hasRatings = ratingCount > 0 && Number.isFinite(averageRating);
+  if (hasRatings || ratingCount === 0) {
+    const rating = document.createElement('span');
+    rating.className = `product-card-rating-badge ${hasRatings ? 'is-rated' : 'is-unrated'}`;
+    rating.setAttribute('role', 'img');
+    rating.setAttribute('aria-label', hasRatings
+      ? `Điểm trung bình ${averageRating.toFixed(1)}`
+      : 'Chưa ghi nhận đánh giá');
+    const star = document.createElement('span');
+    star.className = 'product-card-rating-icon';
+    star.setAttribute('aria-hidden', 'true');
+    star.textContent = hasRatings ? '★' : '☆';
+    const score = document.createElement('span');
+    score.textContent = hasRatings ? averageRating.toFixed(1) : 'Chưa đánh giá';
+    rating.append(star, score);
+    thumb.append(rating);
+  }
 
   const body = document.createElement('div');
   body.className = 'p-3 d-flex flex-column flex-grow-1';
@@ -42,6 +61,7 @@ export function productCard(product, { reason, demo = false } = {}) {
   specs.textContent = specItems.join(' • ') || 'Thông số tiêu chuẩn';
 
   body.append(brand, title, specs);
+
   if (product.data_origin === 'simulated') {
     const origin = document.createElement('p');
     origin.className = 'data-badge align-self-start';
