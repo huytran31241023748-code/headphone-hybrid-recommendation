@@ -12,7 +12,7 @@ test('migrations are repeatable and do not erase previously imported data', () =
   try {
     importRecords(db, 'products', [product()]); applyMigrations(db);
     assert.equal(db.prepare('SELECT COUNT(*) n FROM Products').get().n, 1);
-    assert.equal(db.prepare('SELECT COUNT(*) n FROM schema_migrations').get().n, 5);
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM schema_migrations').get().n, 6);
   } finally { db.close(); }
 });
 

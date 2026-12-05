@@ -1,11 +1,23 @@
 import { createApp } from './app.js';
 import { readConfig } from './config/env.js';
+import { openDatabase } from './db/connection.js';
+import { seedDemoData } from './db/seed-demo.js';
 
 const config = readConfig();
-const app = createApp({ config });
+const db = openDatabase(config.dbPath);
+try {
+  const result = seedDemoData(db);
+  if (result.applied) {
+    console.log(`Dữ liệu demo đã nạp: ${result.inserted.products} sản phẩm, ${result.inserted.users} hồ sơ, ${result.inserted.ratings} đánh giá.`);
+  }
+} catch (error) {
+  db.close();
+  throw error;
+}
+const app = createApp({ db, config });
 const server = app.listen(config.port, config.host, () => {
   console.log(`Website: http://${config.host}:${config.port}`);
-  console.log('Tài khoản và phiên đăng nhập đã hoạt động; đánh giá, lịch sử và gợi ý đang phát triển.');
+  console.log('Tài khoản, đánh giá và lịch sử hoạt động; gợi ý đang phát triển.');
 });
 server.on('error', (error) => {
   console.error(error.code === 'EADDRINUSE' ? 'Cổng đang được sử dụng. Đổi PORT trong .env.' : error.message);

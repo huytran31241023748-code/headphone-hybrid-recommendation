@@ -2,7 +2,7 @@
 
 Xây dựng và đánh giá hệ thống gợi ý sản phẩm tai nghe cá nhân hóa trên website thương mại điện tử bằng phương pháp Hybrid Recommendation.
 
-Đây là bộ khung để phát triển theo từng chức năng. Danh mục đọc dữ liệu SQLite đã hoạt động; module mã hóa đặc trưng và CBF đã có kiểm thử độc lập. Tài khoản và phiên đăng nhập đã hoạt động. Chuẩn hóa, Hybrid và dự phòng đã có module thuần, chưa nối website. Lưu đánh giá, UBCF, bộ điều phối/API gợi ý và thực nghiệm **chưa hoàn tất**. Những phần này không trả dữ liệu thành công giả.
+Ứng dụng dùng SQLite runtime riêng trên từng máy. Khi khởi chạy lần đầu, catalog mô phỏng cùng hồ sơ và đánh giá mô phỏng được nạp tự động để người clone dự án có thể xem giao diện và điểm đánh giá ngay. Gói seed chỉ chứa ID hồ sơ và dữ liệu ratings; không chứa email, mật khẩu, password hash hay tài khoản đăng nhập mẫu.
 
 ## Tài liệu cần đọc
 
@@ -40,6 +40,8 @@ Chỉ chạy `Copy-Item` khi chưa có `.env`, để giữ cấu hình riêng đ
 
 Mở [http://127.0.0.1:3000](http://127.0.0.1:3000). API kiểm tra: [http://127.0.0.1:3000/api/health](http://127.0.0.1:3000/api/health).
 
+`npm run db:init` và lần chạy server đầu tiên tự nạp catalog mô phỏng, 500 hồ sơ chỉ có `user_id` và 6.694 ratings vào SQLite runtime. Seed chạy một lần, không ghi đè dữ liệu đã có. Dữ liệu seed không tạo tài khoản đăng nhập; đăng ký mới vẫn hoạt động bình thường.
+
 Trên macOS/Linux, thay bước sao chép bằng `cp .env.example .env`. Dừng máy chủ bằng `Ctrl+C`.
 
 Không mở HTML bằng `file://` hoặc chạy một Live Server riêng: giao diện cần các API và tài nguyên Bootstrap do Express cung cấp.
@@ -63,7 +65,7 @@ Các lệnh chạy website và cơ sở dữ liệu tự đọc `.env` nếu có
 | --- | --- |
 | Express, SQLite, migration, health | Hoạt động; khởi tạo lại không xóa dữ liệu |
 | Nhập dữ liệu | CSV/JSON có kiểm tra, transaction và hoàn tác khi lỗi |
-| Danh mục, tìm kiếm, lọc, sắp xếp, phân trang và chi tiết | Mặc định đọc SQLite, giữ trạng thái rỗng/lỗi; dữ liệu mẫu chỉ dùng trong chế độ minh họa |
+| Danh mục, tìm kiếm, lọc, sắp xếp, phân trang và chi tiết | Đọc SQLite; lần khởi chạy đầu tự nạp catalog mô phỏng và ratings seed |
 | Ảnh | Có ảnh thay thế tự tạo; không gán ảnh thật cho model mô phỏng |
 | Đăng ký, đăng nhập, đăng xuất | Hoạt động với SQLite, mật khẩu scrypt và phiên phía máy chủ; giao diện mở theo capability thật |
 | Lịch sử, lưu đánh giá | Hoạt động bằng phiên đăng nhập; cập nhật một cặp user–product bằng khóa hiển thị hiện hành |
@@ -110,6 +112,12 @@ Kết quả chỉ chứa số lượng tổng hợp và số lỗi theo nhóm; k
 
 Mã `user_id` từ CSV được giữ nguyên và được dùng làm cả `Users.user_id` lẫn đích ánh xạ tài khoản; đây là ngoại lệ dành riêng cho importer cục bộ, không đổi luồng đăng ký website. Email phải duy nhất, mật khẩu tuân theo giới hạn đăng ký hiện hành và được băm bằng scrypt. Rating phải là số nguyên 1–5, timestamp hợp lệ, sản phẩm phải tồn tại trong SQLite hoặc catalog mô phỏng được chọn; không được trùng người dùng–sản phẩm hoặc xung đột với bản ghi SQLite. Sản phẩm có mã đã tồn tại gây lỗi, không ghi đè. Không sửa tệp CSV nguồn.
 
+### Dữ liệu demo được đóng gói cùng dự án
+
+`data/demo/users.csv` chỉ chứa `user_id` và `data_origin`; `data/demo/ratings.csv` chứa `user_id`, `product_id`, `rating` và `timestamp`. Đây là bộ dữ liệu mô phỏng để hiển thị ratings khi người khác clone dự án. Không đưa tên, email, mật khẩu, password hash, tài khoản hoặc SQLite runtime vào các tệp này. Catalog lấy từ `MOCK_HEADPHONES` và được gắn `data_origin=simulated`.
+
+Server và `npm run db:init` nạp catalog, hồ sơ và ratings trong một transaction ở lần đầu của mỗi SQLite runtime. Các bản ghi trùng khóa được giữ nguyên, không ghi đè; migration đánh dấu seed đã chạy để lần khởi động sau không khôi phục những ratings người dùng đã xóa. Có thể chạy lại `npm run db:demo`; lệnh này cũng không ghi đè dữ liệu.
+
 Ảnh sản phẩm đặt trong `public/assets/images/products/`; ví dụ đường dẫn lưu trong dữ liệu là `/assets/images/products/HP001_01.jpg`. Thiếu ảnh thì giữ trống; giao diện dùng ảnh thay thế. `source_url` chỉ là nguồn thông tin thực sự đã kiểm tra, không điền URL giả.
 
 ## Cấu trúc chính
@@ -148,12 +156,12 @@ Xem mô tả trách nhiệm và những tệp cần bắt đầu trong tài li�
 | --- | --- |
 | `npm run dev` | Máy chủ tự chạy lại khi mã backend thay đổi |
 | `npm start` | Chạy máy chủ thông thường |
-| `npm run db:init` | Tạo thư mục runtime, áp dụng migration còn thiếu |
+| `npm run db:init` | Tạo thư mục runtime, áp dụng migration và nạp seed mô phỏng lần đầu |
 | `npm run db:import -- --kind ... --file ...` | Nhập CSV/JSON, không ghi đè bản ghi |
 | `npm run db:import:local -- ... --include-demo-products --dry-run` | Kiểm tra CSV tài khoản/đánh giá cùng catalog mô phỏng đã chọn ở chế độ chỉ đọc |
 | `npm run check` | Kiểm tra cú pháp JS và liên kết tài liệu nội bộ |
 | `npm test` | Kiểm tra API, ràng buộc dữ liệu và phần chưa triển khai |
-| `npm run db:demo` | Chưa triển khai; thoát với mã lỗi 1 và thông báo rõ |
+| `npm run db:demo` | Nạp seed mô phỏng vào SQLite nếu chưa được nạp |
 | `npm run experiment` | Chưa triển khai; chưa tạo số liệu |
 | `npm run experiment:tune` | Chưa triển khai; chưa lựa chọn trọng số |
 

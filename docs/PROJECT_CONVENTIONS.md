@@ -75,12 +75,13 @@ Giữ các trường sau khi nhập CSV/JSON:
 
 Trong bản khung, `name`, `brand`, giá, kiểu đeo, kết nối, ANC, microphone, màu, mô tả và nguồn gốc là bắt buộc. Nếu cần đổi chính sách giá trị thiếu, điều chỉnh có kiểm soát cả validator/import/schema/giao diện.
 
-Catalog `MOCK_HEADPHONES` trong `public/js/core/mock-data.js` chỉ là dữ liệu mô phỏng. Importer tài khoản/ratings chỉ dùng catalog này khi được chọn rõ bằng `--include-demo-products`; khi ghi vào Products phải giữ `data_origin=simulated`, không ghi đè mã đã có và không sửa nguồn.
+Catalog `MOCK_HEADPHONES` trong `public/js/core/mock-data.js` chỉ là dữ liệu mô phỏng. Server dùng catalog này để khởi tạo SQLite demo lần đầu và giữ `data_origin=simulated`; seed không ghi đè mã đã có. Importer cục bộ chỉ dùng catalog khi được chọn rõ bằng `--include-demo-products`.
 
 ### Users và Ratings
 
 - Users: `user_id`, `data_origin`. `U001…` là hồ sơ trong bộ nghiên cứu; không phải email hay tài khoản đăng nhập.
 - Ratings: `user_id`, `product_id`, `rating`, `timestamp`, `updated_at`. Mã phải tồn tại ở Users/Products; `updated_at` để trống cho rating mới và được đặt khi cập nhật.
+- Seed công khai trong `data/demo/` chỉ gồm `user_id`/`data_origin` và các trường ratings cần cho giao diện. Không đóng gói tên, email, mật khẩu hoặc password hash; hồ sơ seed không phải tài khoản đăng nhập.
 - Điểm thực là số nguyên 1–5. Ô chưa đánh giá để trống; không biến thành 0 sao.
 - Mỗi cặp user–product có một đánh giá hiện hành. Chức năng cập nhật sửa rating/timestamp và ghi `updated_at`, không tạo nhiều dòng cùng cặp. Lịch sử là danh sách sản phẩm đã đánh giá, chưa bao gồm nhật ký mọi lần sửa điểm.
 - Khi người dùng xóa đánh giá của chính họ, bản ghi Ratings bị xóa và hành động được lưu độc lập trong `Rating_Deletion_Audit` cùng tài khoản, hồ sơ, sản phẩm, số sao và thời điểm xóa.
@@ -103,7 +104,7 @@ Phản hồi thành công: `{ "success": true, "data": ... }`, có thể có `me
 | Phương thức và đường dẫn | Hợp đồng | Trạng thái khung |
 | --- | --- | --- |
 | `GET /api/health` | Tình trạng máy chủ/SQLite và capabilities | Hoạt động |
-| `GET /api/products?q=...` | `data` là mảng Products kèm `rating_count` và `average_rating` tổng hợp từ Ratings (0 và `null` nếu chưa có đánh giá); `meta.total`; q tối đa 100 ký tự | Hoạt động, chưa có dữ liệu mặc định |
+| `GET /api/products?q=...` | `data` là mảng Products kèm `rating_count` và `average_rating` tổng hợp từ Ratings (0 và `null` nếu chưa có đánh giá); `meta.total`; q tối đa 100 ký tự | Hoạt động; lần chạy đầu nạp catalog và ratings mô phỏng |
 | `GET /api/products/:productId` | Một Products; 400 mã sai, 404 không tồn tại | Hoạt động |
 | `GET /api/auth/me` | `{authenticated,user,authentication_implemented}`; user công khai có `account_id`, `user_id`, `email`, `full_name`, `created_at` | Trả trạng thái phiên thật; capability true |
 | `POST /api/auth/register` | `{full_name,email,password,confirm_password}` | Hoạt động: đăng ký 201, đăng nhập 200; dữ liệu sai 400 |
@@ -153,8 +154,8 @@ Mã hóa đặc trưng và CBF đã triển khai độc lập, xem [hợp đồn
 - `data/raw`: bản gốc; không sửa để phục vụ một kết quả mong muốn.
 - `data/processed`: bản làm sạch có ghi nhận quy tắc, loại bỏ và nguồn gốc.
 - `data/splits`: Train/Validation/Test riêng; không tự chia lại vì đã có tệp.
-- `data/demo`: tình huống minh họa, không tính thành số liệu nghiên cứu.
-- `data/runtime`: SQLite trên từng máy, được Git bỏ qua; khởi tạo lại từ migration và đầu vào.
+- `data/demo`: seed catalog/ratings mô phỏng được đóng gói để mọi bản clone hiển thị cùng dữ liệu; không tính thành số liệu nghiên cứu và không chứa email/mật khẩu.
+- `data/runtime`: SQLite trên từng máy, được Git bỏ qua; khởi tạo từ migration và seed trong `data/demo`.
 
 Không gộp toàn bộ Ratings vào phép tính khi đang đánh giá Test. Không tạo profile, tính láng giềng hoặc chọn trọng số từ đánh giá giữ lại. Chọn tham số bằng Validation, chốt cấu hình rồi đánh giá Test. So sánh ba phương pháp trên cùng điều kiện, cùng tập ứng viên và quy tắc lọc.
 
@@ -164,7 +165,7 @@ Kết quả cần lưu cấu hình, phiên bản dữ liệu/mã, số người 
 
 ## 9. Cấu hình và thư viện
 
-Giữ `.env.example` làm mẫu; `.env` và SQLite runtime không commit. Phiên ngẫu nhiên lưu bản băm trong Account_Sessions; xem [hợp đồng tài khoản](authentication.md). Chỉ một điểm kết nối SQLite được dùng chung. Migration đã áp dụng không sửa trực tiếp; thêm tệp SQL có số thứ tự tiếp theo. `db:init` không xóa bảng hay reset dữ liệu.
+Giữ `.env.example` làm mẫu; `.env`, CSV nguồn có thông tin tài khoản và SQLite runtime không commit. Seed demo đã được làm sạch, chỉ có hồ sơ định danh mô phỏng và ratings. Phiên ngẫu nhiên lưu bản băm trong Account_Sessions; xem [hợp đồng tài khoản](authentication.md). Chỉ một điểm kết nối SQLite được dùng chung. Migration đã áp dụng không sửa trực tiếp; thêm tệp SQL có số thứ tự tiếp theo. `db:init` không xóa bảng hay reset dữ liệu.
 
 Khi bổ sung thư viện, giải thích nhu cầu, cập nhật cả `package.json` và lockfile, kiểm tra cài lại bằng `npm ci`. Không thêm dependency chỉ để thực hiện chức năng đã có sẵn trong Node/Bootstrap.
 
