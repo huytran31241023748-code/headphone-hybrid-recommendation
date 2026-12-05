@@ -89,11 +89,12 @@ export function getRatingSummary(db, { productId, accountId = null }) {
   }
 
   const reviews = db.prepare(`SELECT r.user_id,
-      COALESCE(a.full_name, 'Người dùng') AS full_name,
+      COALESCE(a.full_name, u.display_name, 'Người dùng') AS full_name,
       r.rating, r.timestamp, r.updated_at
     FROM Ratings r
     LEFT JOIN User_Account_Mapping m ON m.user_id = r.user_id
     LEFT JOIN Accounts a ON a.account_id = m.account_id
+    LEFT JOIN Users u ON u.user_id = r.user_id
     WHERE r.product_id = ?
     ORDER BY r.timestamp DESC, r.user_id ASC`).all(productId)
     .map(review => ({ ...review, is_current_user: review.user_id === currentUserId }));

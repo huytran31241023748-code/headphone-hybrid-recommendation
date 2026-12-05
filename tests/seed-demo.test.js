@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDatabase } from '../src/db/connection.js';
 import { readDemoDataset, seedDemoData } from '../src/db/seed-demo.js';
+import { getRatingSummary } from '../src/repositories/ratings.repository.js';
 import { product } from './fixtures.js';
 
 test('bundled demo data seeds products, simulated profiles and ratings without credentials', () => {
   const db = openDatabase(':memory:');
   try {
     const dataset = readDemoDataset();
-    assert.deepEqual(Object.keys(dataset.users[0]).sort(), ['data_origin', 'user_id']);
+    assert.deepEqual(Object.keys(dataset.users[0]).sort(), ['data_origin', 'display_name', 'user_id']);
     assert.deepEqual(Object.keys(dataset.ratings[0]).sort(), ['product_id', 'rating', 'timestamp', 'user_id']);
     assert.equal(dataset.products.length, 150);
     assert.equal(dataset.users.length, 500);
@@ -22,6 +23,7 @@ test('bundled demo data seeds products, simulated profiles and ratings without c
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM Accounts').get().count, 0);
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM Ratings WHERE product_id = ?').get('HP001').count, 211);
     assert.ok(db.prepare('SELECT AVG(rating) AS average FROM Ratings WHERE product_id = ?').get('HP001').average > 0);
+    assert.ok(getRatingSummary(db, { productId: 'HP001' }).reviews.some(review => review.full_name !== 'Người dùng'));
   } finally {
     db.close();
   }
@@ -46,7 +48,10 @@ test('demo seed is idempotent and does not overwrite existing catalog or ratings
 
     const result = seedDemoData(db, {
       products: [existing],
-      users: [{ user_id: 'U001', data_origin: 'simulated' }, { user_id: 'U002', data_origin: 'simulated' }],
+      users: [
+        { user_id: 'U001', display_name: 'Synthetic One', data_origin: 'simulated' },
+        { user_id: 'U002', display_name: 'Synthetic Two', data_origin: 'simulated' },
+      ],
       ratings: [
         { user_id: 'U001', product_id: 'HP001', rating: '5', timestamp: '2026-11-30 12:00:00' },
         { user_id: 'U002', product_id: 'HP001', rating: '4', timestamp: '2026-11-30 12:00:00' },
@@ -54,9 +59,10 @@ test('demo seed is idempotent and does not overwrite existing catalog or ratings
     });
     assert.deepEqual(result, {
       applied: true,
-      inserted: { products: 0, users: 1, ratings: 1 },
+      inserted: { products: 0, users: 2, ratings: 1 },
     });
     assert.equal(db.prepare('SELECT name FROM Products WHERE product_id = ?').get('HP001').name, 'Existing product');
+    assert.equal(db.prepare('SELECT display_name FROM Users WHERE user_id = ?').get('U001').display_name, 'Synthetic One');
     assert.equal(db.prepare('SELECT rating FROM Ratings WHERE user_id = ? AND product_id = ?').get('U001', 'HP001').rating, 2);
 
     db.prepare('DELETE FROM Ratings WHERE user_id = ? AND product_id = ?').run('U002', 'HP001');

@@ -57,7 +57,7 @@ test('password hashing uses independent salts and verifies without storing plain
 
 test('registration creates an isolated website profile and ignores forged identity fields', async t => {
   const app = await start(t);
-  app.db.prepare('INSERT INTO Users VALUES (?, ?)').run('U001', 'simulated');
+  app.db.prepare('INSERT INTO Users (user_id, data_origin) VALUES (?, ?)').run('U001', 'simulated');
   const r = await app.request('/api/auth/register', { method: 'POST', body: { ...account('Mixed@Example.com'), full_name: '  Test User  ', user_id: 'U001', account_id: 'FORGED' } });
   assert.equal(r.status, 201);
   const user = (await r.json()).data.user;

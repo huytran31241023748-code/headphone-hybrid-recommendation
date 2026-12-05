@@ -40,7 +40,7 @@ Chỉ chạy `Copy-Item` khi chưa có `.env`, để giữ cấu hình riêng đ
 
 Mở [http://127.0.0.1:3000](http://127.0.0.1:3000). API kiểm tra: [http://127.0.0.1:3000/api/health](http://127.0.0.1:3000/api/health).
 
-`npm run db:init` và lần chạy server đầu tiên tự nạp catalog mô phỏng, 500 hồ sơ chỉ có `user_id` và 6.694 ratings vào SQLite runtime. Seed chạy một lần, không ghi đè dữ liệu đã có. Dữ liệu seed không tạo tài khoản đăng nhập; đăng ký mới vẫn hoạt động bình thường.
+`npm run db:init` và lần chạy server đầu tiên tự nạp catalog mô phỏng, 500 hồ sơ có tên hiển thị và 6.694 ratings vào SQLite runtime. Seed chạy một lần, không ghi đè dữ liệu đã có. Dữ liệu seed không tạo tài khoản đăng nhập; đăng ký mới vẫn hoạt động bình thường.
 
 Trên macOS/Linux, thay bước sao chép bằng `cp .env.example .env`. Dừng máy chủ bằng `Ctrl+C`.
 
@@ -114,7 +114,7 @@ Mã `user_id` từ CSV được giữ nguyên và được dùng làm cả `User
 
 ### Dữ liệu demo được đóng gói cùng dự án
 
-`data/demo/users.csv` chỉ chứa `user_id` và `data_origin`; `data/demo/ratings.csv` chứa `user_id`, `product_id`, `rating` và `timestamp`. Đây là bộ dữ liệu mô phỏng để hiển thị ratings khi người khác clone dự án. Không đưa tên, email, mật khẩu, password hash, tài khoản hoặc SQLite runtime vào các tệp này. Catalog lấy từ `MOCK_HEADPHONES` và được gắn `data_origin=simulated`.
+`data/demo/users.csv` chỉ chứa `user_id`, tên hiển thị mô phỏng và `data_origin`; `data/demo/ratings.csv` chứa `user_id`, `product_id`, `rating` và `timestamp`. Tên hiển thị được dùng trong danh sách người đánh giá, không tạo tài khoản đăng nhập. Không đưa email, mật khẩu, password hash, tài khoản hoặc SQLite runtime vào các tệp này. Catalog lấy từ `MOCK_HEADPHONES` và được gắn `data_origin=simulated`.
 
 Server và `npm run db:init` nạp catalog, hồ sơ và ratings trong một transaction ở lần đầu của mỗi SQLite runtime. Các bản ghi trùng khóa được giữ nguyên, không ghi đè; migration đánh dấu seed đã chạy để lần khởi động sau không khôi phục những ratings người dùng đã xóa. Có thể chạy lại `npm run db:demo`; lệnh này cũng không ghi đè dữ liệu.
 

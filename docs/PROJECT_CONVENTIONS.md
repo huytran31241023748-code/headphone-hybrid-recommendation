@@ -81,7 +81,7 @@ Catalog `MOCK_HEADPHONES` trong `public/js/core/mock-data.js` chỉ là dữ li�
 
 - Users: `user_id`, `data_origin`. `U001…` là hồ sơ trong bộ nghiên cứu; không phải email hay tài khoản đăng nhập.
 - Ratings: `user_id`, `product_id`, `rating`, `timestamp`, `updated_at`. Mã phải tồn tại ở Users/Products; `updated_at` để trống cho rating mới và được đặt khi cập nhật.
-- Seed công khai trong `data/demo/` chỉ gồm `user_id`/`data_origin` và các trường ratings cần cho giao diện. Không đóng gói tên, email, mật khẩu hoặc password hash; hồ sơ seed không phải tài khoản đăng nhập.
+- Seed công khai trong `data/demo/` chỉ gồm `user_id`, tên hiển thị mô phỏng, `data_origin` và các trường ratings cần cho giao diện. Không đóng gói email, mật khẩu hoặc password hash; hồ sơ seed không phải tài khoản đăng nhập.
 - Điểm thực là số nguyên 1–5. Ô chưa đánh giá để trống; không biến thành 0 sao.
 - Mỗi cặp user–product có một đánh giá hiện hành. Chức năng cập nhật sửa rating/timestamp và ghi `updated_at`, không tạo nhiều dòng cùng cặp. Lịch sử là danh sách sản phẩm đã đánh giá, chưa bao gồm nhật ký mọi lần sửa điểm.
 - Khi người dùng xóa đánh giá của chính họ, bản ghi Ratings bị xóa và hành động được lưu độc lập trong `Rating_Deletion_Audit` cùng tài khoản, hồ sơ, sản phẩm, số sao và thời điểm xóa.
@@ -154,7 +154,7 @@ Mã hóa đặc trưng và CBF đã triển khai độc lập, xem [hợp đồn
 - `data/raw`: bản gốc; không sửa để phục vụ một kết quả mong muốn.
 - `data/processed`: bản làm sạch có ghi nhận quy tắc, loại bỏ và nguồn gốc.
 - `data/splits`: Train/Validation/Test riêng; không tự chia lại vì đã có tệp.
-- `data/demo`: seed catalog/ratings mô phỏng được đóng gói để mọi bản clone hiển thị cùng dữ liệu; không tính thành số liệu nghiên cứu và không chứa email/mật khẩu.
+- `data/demo`: seed catalog/ratings mô phỏng được đóng gói để mọi bản clone hiển thị cùng dữ liệu; tên hồ sơ chỉ dùng để hiển thị, không chứa email/mật khẩu.
 - `data/runtime`: SQLite trên từng máy, được Git bỏ qua; khởi tạo từ migration và seed trong `data/demo`.
 
 Không gộp toàn bộ Ratings vào phép tính khi đang đánh giá Test. Không tạo profile, tính láng giềng hoặc chọn trọng số từ đánh giá giữ lại. Chọn tham số bằng Validation, chốt cấu hình rồi đánh giá Test. So sánh ba phương pháp trên cùng điều kiện, cùng tập ứng viên và quy tắc lọc.

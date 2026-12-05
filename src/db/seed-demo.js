@@ -6,7 +6,7 @@ import { readConfig } from '../config/env.js';
 import { MOCK_HEADPHONES } from '../../public/js/core/mock-data.js';
 import { openDatabase } from './connection.js';
 
-const seedName = 'simulated-ratings-v1';
+const seedName = 'simulated-ratings-v2';
 const demoDataDirectory = fileURLToPath(new URL('../../data/demo/', import.meta.url));
 const productColumns = [
   'product_id', 'name', 'brand', 'price_vnd', 'wear_type', 'connection', 'anc',
@@ -34,7 +34,7 @@ export function readDemoDataset() {
       checked_date: null,
       data_origin: 'simulated',
     })),
-    users: readCsv('users.csv', ['user_id', 'data_origin']),
+    users: readCsv('users.csv', ['user_id', 'display_name', 'data_origin']),
     ratings: readCsv('ratings.csv', ['user_id', 'product_id', 'rating', 'timestamp']),
   };
 }
@@ -55,8 +55,10 @@ function validateDataset({ products, users, ratings }) {
 
   const userIds = new Set();
   for (const user of users) {
-    if (!user || Object.keys(user).sort().join(',') !== 'data_origin,user_id'
-      || !/^U\d{3,}$/.test(user.user_id) || user.data_origin !== 'simulated'
+    if (!user || Object.keys(user).sort().join(',') !== 'data_origin,display_name,user_id'
+      || !/^U\d{3,}$/.test(user.user_id) || typeof user.display_name !== 'string'
+      || !user.display_name.trim()
+      || user.data_origin !== 'simulated'
       || userIds.has(user.user_id)) {
       throw new Error('Hồ sơ demo không hợp lệ.');
     }
@@ -89,8 +91,10 @@ export function seedDemoData(db, dataset) {
   const insertProduct = db.prepare(`INSERT INTO Products (${productColumns.join(',')})
     VALUES (${productColumns.map(() => '?').join(',')})
     ON CONFLICT(product_id) DO NOTHING`);
-  const insertUser = db.prepare(`INSERT INTO Users (user_id, data_origin)
-    VALUES (?, ?) ON CONFLICT(user_id) DO NOTHING`);
+  const insertUser = db.prepare(`INSERT INTO Users (user_id, display_name, data_origin)
+    VALUES (?, ?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET display_name = excluded.display_name
+    WHERE Users.display_name IS NULL OR Users.display_name = ''`);
   const insertRating = db.prepare(`INSERT INTO Ratings (user_id, product_id, rating, timestamp)
     VALUES (?, ?, ?, ?) ON CONFLICT(user_id, product_id) DO NOTHING`);
 
@@ -107,7 +111,7 @@ export function seedDemoData(db, dataset) {
       inserted.products += insertProduct.run(...values).changes;
     }
     for (const user of source.users) {
-      inserted.users += insertUser.run(user.user_id, user.data_origin).changes;
+      inserted.users += insertUser.run(user.user_id, user.display_name, user.data_origin).changes;
     }
     for (const rating of source.ratings) {
       inserted.ratings += insertRating.run(
