@@ -11,7 +11,7 @@ function element() {
     addEventListener(event, handler) { this.handlers[event] = handler; },
   };
 }
-async function setup(state, { logoutFails = false } = {}) {
+async function setup(state, { logoutFails = false, demo = false } = {}) {
   const root = element();
   let nav;
   Object.defineProperty(root, 'innerHTML', { set() { nav = element(); } });
@@ -21,6 +21,8 @@ async function setup(state, { logoutFails = false } = {}) {
   const listeners = {};
   const context = vm.createContext({
     document: { querySelector: () => root, createElement: element },
+    location: { search: demo ? '?demo=1' : '' },
+    URLSearchParams,
     getAuthState: async () => state,
     apiRequest: async (...args) => { calls.push(args); if (logoutFails) throw new Error('Network failure'); },
     window: { location: { assign: url => navigations.push(url) }, addEventListener: (event, listener) => { listeners[event] = listener; } },
@@ -37,6 +39,12 @@ test('guest header offers login/register and no logout action', async () => {
   assert.ok(ui.nav.children.some(node => node.href === '/login.html'));
   assert.ok(ui.nav.children.some(node => node.href === '/register.html'));
   assert.ok(!ui.nav.children.some(node => node.textContent === 'Đăng xuất'));
+});
+
+test('demo navigation preserves demo mode for catalog and rating history', async () => {
+  const ui = await setup({ authenticated: false, user: null }, { demo: true });
+  assert.ok(ui.nav.children.some(node => node.href === '/?demo=1'));
+  assert.ok(ui.nav.children.some(node => node.href === '/history.html?demo=1'));
 });
 
 test('authenticated header displays the name as text and logs out through the real API', async () => {

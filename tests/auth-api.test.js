@@ -57,12 +57,14 @@ test('password hashing uses independent salts and verifies without storing plain
 
 test('registration creates an isolated website profile and ignores forged identity fields', async t => {
   const app = await start(t);
-  app.db.prepare('INSERT INTO Users VALUES (?, ?)').run('U001', 'simulated');
+  app.db.prepare('INSERT INTO Users (user_id, data_origin) VALUES (?, ?)').run('U001', 'simulated');
   const r = await app.request('/api/auth/register', { method: 'POST', body: { ...account('Mixed@Example.com'), full_name: '  Test User  ', user_id: 'U001', account_id: 'FORGED' } });
   assert.equal(r.status, 201);
   const user = (await r.json()).data.user;
   assert.equal(user.email, 'mixed@example.com');
   assert.equal(user.full_name, 'Test User');
+  assert.equal(user.created_at, app.db.prepare('SELECT created_at FROM Accounts WHERE account_id = ?').get(user.account_id).created_at);
+  assert.match(user.created_at, /^\d{4}-\d{2}-\d{2}T/);
   assert.match(user.account_id, /^ACC_/);
   assert.match(user.user_id, /^WEB_/);
   assert.equal(app.db.prepare('SELECT data_origin FROM Users WHERE user_id = ?').get(user.user_id).data_origin, 'website');
@@ -210,6 +212,128 @@ test('production cookies have the host prefix and Secure flag', async t => {
   assert.match(header, /; Secure/i);
 });
 
+test('rating summary and upsert follow account session without duplicate rows', async t => {
+  const app = await registered(t);
+  app.db.prepare(`INSERT INTO Products
+    (product_id,name,brand,price_vnd,wear_type,connection,anc,battery_hours,water_resistance,microphone,color,image_url,description,source_url,checked_date,data_origin)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+    'HP001', 'Tai nghe kiểm thử', 'Test', 1000000, 'Over-ear', 'Both', 1,
+    null, null, 'Có', 'Đen', null, 'Kiểm thử đánh giá.', null, null, 'simulated',
+  );
+
+  const publicSummary = await (await app.request('/api/ratings/HP001')).json();
+  assert.equal(publicSummary.data.rating_count, 0);
+  assert.equal(publicSummary.data.average_rating, null);
+  assert.equal(publicSummary.data.current_rating, null);
+  assert.equal((await app.request('/api/ratings/HP001', { method: 'PUT', body: { rating: 5 } })).status, 401);
+
+  const signed = await login(app);
+  const first = await app.request('/api/ratings/HP001', {
+    method: 'PUT', body: { rating: 5 }, cookie: signed.cookie,
+  });
+  assert.equal(first.status, 200);
+  assert.equal((await first.json()).data.updated_at, null);
+  let summary = await (await app.request('/api/ratings/HP001', { cookie: signed.cookie })).json();
+  assert.equal(summary.data.rating_count, 1);
+  assert.equal(summary.data.average_rating, 5);
+  assert.equal(summary.data.current_rating, 5);
+
+  const update = await app.request('/api/ratings/HP001', {
+    method: 'PUT', body: { rating: 4 }, cookie: signed.cookie,
+  });
+  assert.equal(update.status, 200);
+  const updatedRating = (await update.json()).data;
+  assert.match(updatedRating.updated_at, /^\d{4}-\d{2}-\d{2}T/);
+  assert.equal(updatedRating.updated_at, updatedRating.timestamp);
+  summary = await (await app.request('/api/ratings/HP001', { cookie: signed.cookie })).json();
+  assert.equal(summary.data.rating_count, 1);
+  assert.equal(summary.data.average_rating, 4);
+  assert.equal(summary.data.current_rating, 4);
+  assert.equal(summary.data.reviews.length, 1);
+  assert.equal(summary.data.reviews[0].user_id, signed.user.user_id);
+  assert.equal(summary.data.reviews[0].full_name, signed.user.full_name);
+  assert.equal(summary.data.reviews[0].rating, 4);
+  assert.equal(summary.data.reviews[0].updated_at, updatedRating.updated_at);
+  assert.match(summary.data.reviews[0].timestamp, /^\d{4}-\d{2}-\d{2}T/);
+  assert.equal(summary.data.reviews[0].is_current_user, true);
+  assert.equal(app.db.prepare('SELECT COUNT(*) n FROM Ratings').get().n, 1);
+
+  const history = await (await app.request('/api/ratings/me', { cookie: signed.cookie })).json();
+  assert.equal(history.data.length, 1);
+  assert.equal(history.data[0].product_id, 'HP001');
+  assert.equal(history.data[0].rating, 4);
+  assert.equal(history.data[0].updated_at, updatedRating.updated_at);
+});
+
+test('rating deletion is owner-only, updates summaries, and writes an audit record', async t => {
+  const app = await registered(t);
+  app.db.prepare(`INSERT INTO Products
+    (product_id,name,brand,price_vnd,wear_type,connection,anc,battery_hours,water_resistance,microphone,color,image_url,description,source_url,checked_date,data_origin)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+    'HP001', 'Tai nghe kiểm thử', 'Test', 1000000, 'Over-ear', 'Both', 1,
+    null, null, 'Có', 'Đen', null, 'Kiểm thử xóa đánh giá.', null, null, 'simulated',
+  );
+  const owner = await login(app);
+  const otherAccount = account('other@example.com');
+  const registration = await app.request('/api/auth/register', { method: 'POST', body: otherAccount });
+  assert.equal(registration.status, 201);
+  const other = await login(app, otherAccount);
+  const attackerAccount = account('attacker@example.com');
+  assert.equal((await app.request('/api/auth/register', {
+    method: 'POST', body: attackerAccount,
+  })).status, 201);
+  const attacker = await login(app, attackerAccount);
+
+  const ownerRatingResponse = await app.request('/api/ratings/HP001', {
+    method: 'PUT', body: { rating: 5 }, cookie: owner.cookie,
+  });
+  assert.equal(ownerRatingResponse.status, 200);
+  const ownerRating = (await ownerRatingResponse.json()).data;
+  assert.equal((await app.request('/api/ratings/HP001', {
+    method: 'PUT', body: { rating: 3 }, cookie: other.cookie,
+  })).status, 200);
+  assert.equal((await app.request('/api/ratings/HP001', { method: 'DELETE' })).status, 401);
+
+  const forbiddenDelete = await app.request('/api/ratings/HP001', {
+    method: 'DELETE', cookie: attacker.cookie,
+  });
+  assert.equal(forbiddenDelete.status, 404);
+  assert.equal((await (await app.request('/api/ratings/HP001')).json()).data.rating_count, 2);
+  assert.equal(app.db.prepare('SELECT COUNT(*) n FROM Rating_Deletion_Audit').get().n, 0);
+
+  const response = await app.request('/api/ratings/HP001', {
+    method: 'DELETE', cookie: owner.cookie,
+  });
+  assert.equal(response.status, 200);
+  const deletion = (await response.json()).data;
+  assert.equal(deletion.product_id, 'HP001');
+  assert.match(deletion.deleted_at, /^\d{4}-\d{2}-\d{2}T/);
+
+  const summary = (await (await app.request('/api/ratings/HP001', { cookie: owner.cookie })).json()).data;
+  assert.equal(summary.rating_count, 1);
+  assert.equal(summary.average_rating, 3);
+  assert.equal(summary.current_rating, null);
+  assert.equal(summary.reviews.length, 1);
+  assert.equal(summary.reviews[0].user_id, other.user.user_id);
+  const history = (await (await app.request('/api/ratings/me', { cookie: owner.cookie })).json()).data;
+  assert.deepEqual(history, []);
+
+  const audit = app.db.prepare('SELECT * FROM Rating_Deletion_Audit').get();
+  assert.equal(audit.action, 'DELETE');
+  assert.equal(audit.actor_account_id, owner.user.account_id);
+  assert.equal(audit.user_id, owner.user.user_id);
+  assert.equal(audit.product_id, 'HP001');
+  assert.equal(audit.rating, 5);
+  assert.equal(audit.rating_timestamp, ownerRating.timestamp);
+  assert.equal(audit.deleted_at, deletion.deleted_at);
+
+  const duplicateDelete = await app.request('/api/ratings/HP001', {
+    method: 'DELETE', cookie: owner.cookie,
+  });
+  assert.equal(duplicateDelete.status, 404);
+  assert.equal(app.db.prepare('SELECT COUNT(*) n FROM Rating_Deletion_Audit').get().n, 1);
+});
+
 test('auth endpoints rate-limit repeated requests', async t => {
   const app = await start(t);
   for (let i = 0; i < 30; i++) assert.equal((await app.request('/api/auth/login', { method: 'POST', body: {} })).status, 400);
@@ -218,14 +342,15 @@ test('auth endpoints rate-limit repeated requests', async t => {
   assert.ok(Number(blocked.headers.get('Retry-After')) > 0);
 });
 
-test('signed-in unfinished APIs remain 501 and do not pretend to save ratings', async t => {
+test('signed-in ratings work and unfinished recommendations remain 501', async t => {
   const app = await registered(t);
   const signed = await login(app);
-  for (const endpoint of ['/api/ratings/me', '/api/recommendations']) {
-    const response = await app.request(endpoint, { cookie: signed.cookie });
-    assert.equal(response.status, 501);
-    assert.equal((await response.json()).error.code, 'NOT_IMPLEMENTED');
-  }
+  const history = await app.request('/api/ratings/me', { cookie: signed.cookie });
+  assert.equal(history.status, 200);
+  assert.deepEqual((await history.json()).data, []);
+  const recommendations = await app.request('/api/recommendations', { cookie: signed.cookie });
+  assert.equal(recommendations.status, 501);
+  assert.equal((await recommendations.json()).error.code, 'NOT_IMPLEMENTED');
   assert.equal(app.db.prepare('SELECT COUNT(*) n FROM Ratings').get().n, 0);
 });
 

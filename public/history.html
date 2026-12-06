@@ -6,13 +6,20 @@
   <meta name="description" content="Website thử nghiệm gợi ý tai nghe cá nhân hóa bằng Hybrid Recommendation.">
   <title>Lịch sử đánh giá | Tai nghe</title>
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/history.css">
+  <link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/ratings.css"><link rel="stylesheet" href="/css/history.css">
 </head>
 <body>
   <a href="#main-content" class="visually-hidden-focusable">Đến nội dung chính</a>
   <header class="site-header" id="site-header"></header>
-  <div class="scaffold-note"><div class="page-shell">Đánh giá, lịch sử và gợi ý cá nhân hóa đang được phát triển.</div></div>
-  <main class="page-shell" id="main-content"><div class="history-heading"><p class="eyebrow">TÀI KHOẢN CỦA BẠN</p><h1>Lịch sử đánh giá</h1><p class="lead-copy">Các sản phẩm và số sao đã đánh giá sẽ được lưu theo tài khoản.</p></div><div id="history-results"></div></main>
+  <main class="page-shell history-page" id="main-content">
+    <div id="history-app" aria-live="polite">
+      <section class="panel status-panel" role="status">
+        <div class="status-icon" aria-hidden="true">♫</div>
+        <h2>Đang tải tài khoản</h2>
+        <p>Đang lấy thông tin tài khoản và lịch sử đánh giá.</p>
+      </section>
+    </div>
+  </main>
   <footer class="site-footer"><div class="page-shell">Tai nghe · Website thử nghiệm hệ thống gợi ý cá nhân hóa.</div></footer>
   <script type="module" src="/js/pages/history.js"></script>
 </body>

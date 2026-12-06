@@ -3,6 +3,7 @@ import { showStatus } from '../components/status-panel.js';
 import { mountRatingForm } from '../components/rating-form.js';
 import { fetchProduct } from '../core/products-api.js';
 import { formatPrice, productImage } from '../core/formatters.js';
+import { removeDemoRating, saveDemoRating } from '../core/demo-ratings.js';
 
 mountHeader('catalog');
 
@@ -10,6 +11,8 @@ const root = document.querySelector('#product-content');
 const codeBadge = document.querySelector('#product-code-badge');
 const id = new URLSearchParams(location.search).get('id');
 const demo = new URLSearchParams(location.search).get('demo') === '1';
+const catalogBackLink = document.querySelector('#catalog-back-link');
+if (catalogBackLink && demo) catalogBackLink.href = '/?demo=1';
 
 function renderProductDetail(product) {
   document.title = `${product.name} | Tai nghe`;
@@ -51,7 +54,7 @@ function renderProductDetail(product) {
   heading.textContent = product.name;
 
   const priceRow = document.createElement('div');
-  priceRow.className = 'd-flex align-items-baseline gap-2 mb-4';
+  priceRow.className = 'product-price-row d-flex align-items-baseline gap-2 mb-4';
 
   const price = document.createElement('span');
   price.className = 'h3 fw-bold text-primary mb-0';
@@ -60,7 +63,12 @@ function renderProductDetail(product) {
   const priceNote = document.createElement('span');
   priceNote.className = 'small text-secondary';
   priceNote.textContent = product.data_origin === 'simulated' ? 'Giá mô phỏng' : 'Giá tham khảo';
-  priceRow.append(price, priceNote);
+
+  const ratingOverview = document.createElement('a');
+  ratingOverview.className = 'product-rating-overview';
+  ratingOverview.href = '#product-ratings';
+  ratingOverview.textContent = 'Đang tải điểm đánh giá…';
+  priceRow.append(price, priceNote, ratingOverview);
 
   // Lưới 6 thẻ thông số mini
   const specsGrid = document.createElement('div');
@@ -125,10 +133,49 @@ function renderProductDetail(product) {
   // Khu vực đánh giá 1-5 sao dành cho Yến
   const ratingSection = document.createElement('section');
   ratingSection.className = 'detail-card';
-  if (demo) showStatus(ratingSection, 'Dữ liệu minh họa', 'Chế độ này chỉ dùng để xem giao diện, không lưu đánh giá vào hệ thống.');
-  else mountRatingForm(ratingSection);
-
+  ratingSection.id = 'product-ratings';
+  ratingSection.dataset.productId = product.product_id;
+  const updateRatingOverview = summary => {
+    const count = summary.rating_count;
+    const average = count ? summary.average_rating.toFixed(1) : '0.0';
+    const countLabel = count === 1 ? '1 lượt đánh giá' : `${count} lượt đánh giá`;
+    ratingOverview.textContent = `${average} điểm · ${countLabel}`;
+    ratingOverview.setAttribute('aria-label', `Điểm trung bình ${average}, ${countLabel}`);
+  };
+  const mountRatings = () => mountRatingForm(ratingSection, {
+    demo,
+    productId: product.product_id,
+    onSummary: updateRatingOverview,
+    onDeleted(rating) {
+      if (!('BroadcastChannel' in window)) return;
+      const channel = new BroadcastChannel('headphone-rating-updates');
+      channel.postMessage({ type: 'rating-deleted', demo, rating });
+      channel.close();
+    },
+  });
+  mountRatings();
   root.replaceChildren(card, ratingSection);
+  if ('BroadcastChannel' in window) {
+    const channel = new BroadcastChannel('headphone-rating-updates');
+    channel.addEventListener('message', async event => {
+      const update = event.data;
+      if (update?.demo !== demo || update.rating?.product_id !== product.product_id) return;
+      if (update.type === 'rating-updated' && demo) {
+        saveDemoRating({
+          user_id: update.rating.user_id,
+          full_name: update.rating.full_name,
+        }, product.product_id, update.rating.rating, update.rating);
+      } else if (update.type === 'rating-deleted' && demo) {
+        removeDemoRating(update.rating.user_id, product.product_id);
+      } else if (update.type !== 'rating-updated' && update.type !== 'rating-deleted') {
+        return;
+      }
+      await mountRatings();
+    });
+  }
+  if (location.hash === '#product-ratings') {
+    ratingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 async function load() {

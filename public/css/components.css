@@ -82,6 +82,44 @@
   color: #64748b;
 }
 
+.product-card-rating-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 12%);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.product-card-rating-badge.is-rated {
+  border: 1px solid rgb(255 255 255 / 55%);
+  background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+  box-shadow: 0 6px 16px rgb(37 99 235 / 30%), inset 0 1px 0 rgb(255 255 255 / 18%);
+  color: #fff;
+}
+
+.product-card-rating-badge.is-unrated {
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #64748b;
+}
+
+.product-card-rating-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.product-card-rating-badge.is-rated .product-card-rating-icon {
+  color: #fde047;
+}
+
 .btn-card-detail {
   background-color: #2563eb;
   border-color: #2563eb;

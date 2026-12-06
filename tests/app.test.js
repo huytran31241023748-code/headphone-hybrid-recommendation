@@ -22,6 +22,7 @@ test('health checks SQLite and reports unfinished capabilities honestly', async 
   assert.equal(response.status, 200);
   assert.equal(body.data.database, 'ok');
   assert.equal(body.data.features.authentication, true);
+  assert.equal(body.data.features.ratings, true);
   assert.equal(body.data.features.recommendations, false);
 });
 
@@ -37,6 +38,26 @@ test('catalog is empty until explicitly imported; then list/search/detail read S
   assert.equal((await fetch(`${base}/api/products/HP999`)).status, 404);
   assert.equal((await fetch(`${base}/api/products/INVALID`)).status, 400);
   assert.equal((await fetch(`${base}/api/products?q=a&q=b`)).status, 400);
+});
+
+test('catalog API aggregates ratings and returns zero/null for unrated products', async (t) => {
+  const { db, base } = await start(t);
+  importRecords(db, 'products', [
+    product({ product_id: 'HP001' }),
+    product({ product_id: 'HP002', name: 'Unrated test headset' }),
+  ]);
+  db.prepare('INSERT INTO Users (user_id, data_origin) VALUES (?, ?)').run('TEST_USER', 'simulated');
+  db.prepare('INSERT INTO Ratings (user_id, product_id, rating, timestamp) VALUES (?, ?, ?, ?)').run('TEST_USER', 'HP001', 5, '2026-01-01 12:00:00');
+  db.prepare('INSERT INTO Users (user_id, data_origin) VALUES (?, ?)').run('TEST_USER_2', 'simulated');
+  db.prepare('INSERT INTO Ratings (user_id, product_id, rating, timestamp) VALUES (?, ?, ?, ?)').run('TEST_USER_2', 'HP001', 3, '2026-01-02 12:00:00');
+
+  const response = await fetch(`${base}/api/products`);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.deepEqual(body.data.map(({ product_id, rating_count, average_rating }) => ({ product_id, rating_count, average_rating })), [
+    { product_id: 'HP001', rating_count: 2, average_rating: 4 },
+    { product_id: 'HP002', rating_count: 0, average_rating: null },
+  ]);
 });
 
 test('registration creates an account and separate website profile without automatically logging in', async (t) => {

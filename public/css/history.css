@@ -1,2 +1,100 @@
-.history-heading { margin-bottom:28px; }
-.history-list { display:grid; gap:16px; }
+.history-page { padding-top:36px; padding-bottom:60px; }
+.history-layout { display:grid; grid-template-columns:260px minmax(0,1fr); gap:28px; align-items:start; }
+.history-sidebar,.history-content { border:1px solid #e6e9f2; border-radius:20px; background:#fff; box-shadow:0 12px 32px rgba(32,45,87,.06); }
+.history-sidebar { padding:20px 16px; }
+.history-sidebar-account { display:grid; justify-items:center; gap:8px; padding:8px 8px 22px; text-align:center; }
+.history-avatar { display:grid; place-items:center; width:68px; height:68px; border-radius:50%; color:#fff; background:linear-gradient(135deg,#7367f0,#4f8df7); font-size:1.35rem; font-weight:800; }
+.history-sidebar-name { color:#252b43; font-size:1.03rem; }
+.history-sidebar-email { max-width:100%; color:#7c8298; font-size:.82rem; overflow-wrap:anywhere; }
+.history-tabs { display:grid; gap:7px; padding:12px 0; border-top:1px solid #eef0f6; border-bottom:1px solid #eef0f6; }
+.history-tab { width:100%; border:0; border-radius:11px; padding:12px 13px; color:#5f6680; background:transparent; text-align:left; font-weight:650; }
+.history-tab:hover { color:#5548d8; background:#f6f5ff; }
+.history-tab.is-active { color:#5145d8; background:#f0efff; }
+.history-tab.is-active::before { content:""; display:inline-block; width:7px; height:7px; margin:0 10px 1px 0; border-radius:50%; background:#6558e8; }
+.history-logout { width:100%; margin-top:14px; padding:10px 8px; border:0; border-radius:10px; color:#b4485a; background:#fff4f5; font-weight:650; }
+.history-logout:hover:not(:disabled) { background:#ffe9ec; }
+.history-logout:disabled { opacity:.65; }
+.history-logout-message { display:block; min-height:0; margin-top:8px; color:#b42336; font-size:.82rem; }
+.history-content { min-width:0; padding:28px; }
+.history-breadcrumb { margin:0 0 14px; color:#8b90a4; font-size:.84rem; }
+.history-title { margin-bottom:8px; color:#262b42; font-size:clamp(1.7rem,3vw,2.1rem); }
+.history-description { margin:0 0 24px; color:#798096; }
+.history-tabpanel { min-width:0; }
+.history-toolbar { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
+.history-search { max-width:440px; min-height:46px; border-color:#e4e6ef; border-radius:12px; }
+.history-rating-count { margin-left:auto; color:#7c8298; font-size:.9rem; white-space:nowrap; }
+.history-list { display:grid; gap:12px; }
+.history-rating-card { display:grid; grid-template-columns:128px minmax(0,1fr) auto; column-gap:20px; row-gap:10px; align-items:center; min-height:0; padding:12px 20px; border:1px solid #e8eaf2; border-radius:15px; background:#fff; }
+.history-product-image { width:128px; height:128px; object-fit:contain; border-radius:14px; background:#f5f6fa; }
+.history-product-details { display:grid; align-content:center; gap:5px; min-width:0; min-height:128px; padding:2px 0; }
+.history-product-brand { color:#707791; font-size:.9rem; font-weight:750; letter-spacing:.035em; text-transform:uppercase; }
+.history-product-name { margin:0; color:#292e45; font-size:1.2rem; line-height:1.35; font-weight:750; overflow-wrap:anywhere; }
+.history-product-code { color:#737a91; font-size:.92rem; }
+.history-rating-summary { display:grid; justify-items:end; gap:2px; white-space:nowrap; }
+.history-rating-stars { color:#f0a52b; font-size:1.25rem; letter-spacing:.06em; }
+.history-rating-score { color:#3e455d; font-size:.9rem; }
+.history-rating-date { color:#888da0; font-size:.79rem; }
+.history-rating-actions { grid-column:2 / -1; display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+.history-rating-actions .btn { border-radius:9px; font-size:.83rem; font-weight:650; }
+.btn-history-view { color:#fff; background:#6459e8; }
+.btn-history-view:hover { color:#fff; background:#5146d2; }
+.btn-history-update { color:#5651be; border:1px solid #dad8ff; background:#f7f6ff; }
+.btn-history-update:hover { color:#4338a8; background:#eeedff; }
+.btn-history-delete { color:#b42336; border:1px solid #f3c7cd; background:#fff5f5; }
+.btn-history-delete:hover { color:#991b1b; border-color:#ef9aa6; background:#ffebee; }
+.btn-history-delete:disabled { cursor:not-allowed; opacity:.65; }
+.history-empty,.history-guest { display:grid; justify-items:center; gap:10px; padding:48px 20px; border:1px dashed #dfe2ee; border-radius:16px; text-align:center; }
+.history-empty h2,.history-guest h1 { margin:0; color:#3d435a; font-size:1.2rem; }
+.history-empty p,.history-guest p { max-width:470px; margin:0 0 8px; }
+.history-empty-icon,.history-guest-icon { color:#7065e8; font-size:2rem; }
+.account-overview-grid { display:grid; grid-template-columns:1fr; gap:14px; max-width:760px; }
+.account-overview-field { display:grid; grid-template-columns:52px minmax(0,1fr); align-items:center; gap:16px; min-height:104px; padding:18px 22px; border:1px solid #e8eaf2; border-radius:16px; background:linear-gradient(115deg,#fbfbff,#fff); box-shadow:0 6px 18px rgba(39,48,94,.035); }
+.account-overview-icon { display:grid; place-items:center; width:50px; height:50px; border-radius:15px; color:#574bd5; background:#eeedff; font-size:1.5rem; font-weight:750; }
+.account-overview-field:nth-child(2) .account-overview-icon { color:#167c9d; background:#e5f7fb; }
+.account-overview-field:nth-child(3) .account-overview-icon { color:#a36516; background:#fff3dc; }
+.account-overview-copy { display:grid; gap:6px; min-width:0; }
+.account-overview-label { color:#7e8499; font-size:.86rem; font-weight:600; }
+.account-overview-value { color:#30364e; font-size:1.08rem; line-height:1.4; overflow-wrap:anywhere; }
+.history-pagination { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:20px; }
+.history-pagination[hidden] { display:none; }
+.btn-history-page { min-width:72px; border:1px solid #e1e3ed; border-radius:9px; color:#555b72; background:#fff; }
+.btn-history-page:disabled { cursor:not-allowed; opacity:.5; }
+.history-page-label { color:#73798e; font-size:.9rem; }
+.history-retry { margin-top:12px; }
+
+@media(max-width:900px) {
+  .history-layout { grid-template-columns:220px minmax(0,1fr); gap:18px; }
+  .history-content { padding:22px; }
+  .history-rating-card { grid-template-columns:100px minmax(0,1fr); }
+  .history-product-image { width:100px; height:100px; }
+  .history-product-details { min-height:100px; }
+  .history-rating-summary { grid-column:2; justify-items:start; }
+  .history-rating-actions { grid-column:1 / -1; }
+}
+
+@media(max-width:640px) {
+  .history-page { padding-top:22px; }
+  .history-layout { grid-template-columns:1fr; gap:14px; }
+  .history-sidebar { padding:14px; }
+  .history-sidebar-account { grid-template-columns:48px minmax(0,1fr); justify-items:start; column-gap:12px; padding:0 2px 12px; text-align:left; }
+  .history-avatar { grid-row:span 2; width:48px; height:48px; font-size:1rem; }
+  .history-sidebar-name,.history-sidebar-email { min-width:0; }
+  .history-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .history-tab { padding:10px; font-size:.88rem; }
+  .history-tab.is-active::before { margin-right:6px; }
+  .history-logout { width:auto; padding:8px 10px; }
+  .history-content { padding:20px 15px; }
+  .history-toolbar { align-items:stretch; flex-direction:column; gap:9px; }
+  .history-search { max-width:none; }
+  .history-rating-count { margin-left:0; }
+  .history-rating-card { grid-template-columns:64px minmax(0,1fr); column-gap:12px; row-gap:8px; padding:8px 12px; }
+  .history-product-image { width:64px; height:64px; }
+  .history-product-details { min-height:64px; }
+  .history-product-name { font-size:.98rem; }
+  .history-rating-stars { font-size:1.1rem; }
+  .history-rating-actions { justify-content:flex-start; }
+  .history-rating-actions .btn { flex:1 1 auto; }
+  .account-overview-field { min-height:88px; padding:14px; }
+  .account-overview-icon { width:44px; height:44px; }
+  .account-overview-value { font-size:1rem; }
+}

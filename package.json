@@ -12,6 +12,7 @@
     "dev": "node --env-file-if-exists=.env --watch src/server.js",
     "db:init": "node --env-file-if-exists=.env src/db/init.js",
     "db:import": "node --env-file-if-exists=.env src/db/import-data.js",
+    "db:import:local": "node --env-file-if-exists=.env src/db/import-local-users.js",
     "db:demo": "node --env-file-if-exists=.env src/db/seed-demo.js",
     "experiment": "node experiments/evaluate.js",
     "experiment:tune": "node experiments/tune-hybrid.js",

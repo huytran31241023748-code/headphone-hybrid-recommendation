@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,6 +26,19 @@ export function openDatabase(filename) {
   try {
     db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
     applyMigrations(db);
+    return db;
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+}
+
+export function openExistingDatabase(filename, { readOnly = false } = {}) {
+  if (filename !== ':memory:' && !existsSync(filename)) throw new Error('Database file does not exist.');
+  const db = new DatabaseSync(filename, { readOnly });
+  try {
+    db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+    if (readOnly) db.exec('PRAGMA query_only = ON;');
     return db;
   } catch (error) {
     db.close();
